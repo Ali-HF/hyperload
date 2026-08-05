@@ -7,11 +7,30 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   @apply bg-stone-50 text-stone-900 antialiased;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overscroll-behavior-y: none;
+}
+
+/* No 300ms tap delay / double-tap zoom surprises on interactive elements. */
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
+/* Native-style tap highlight (no glow). */
+button,
+a {
+  -webkit-tap-highlight-color: rgba(15, 118, 110, 0.12);
 }
 
 ::selection {

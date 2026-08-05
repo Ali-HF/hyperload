@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -11,6 +12,7 @@ import {
   Footprints,
   LayoutDashboard,
   LogOut,
+  MoreHorizontal,
   Ruler,
   Settings,
   Utensils,
@@ -29,6 +31,14 @@ const NAV = [
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
+// Primary tabs pinned to the mobile bottom bar; the rest live behind "More".
+const MOBILE_PRIMARY = ["/dashboard", "/today", "/training", "/coach", "/settings"];
+const MOBILE_MORE = NAV.filter((n) => !MOBILE_PRIMARY.includes(n.href));
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function AppShell({
   user,
   children,
@@ -37,6 +47,9 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const primary = NAV.filter((n) => MOBILE_PRIMARY.includes(n.href));
 
   return (
     <div className="min-h-full lg:flex">
@@ -52,7 +65,7 @@ export function AppShell({
 
           <nav className="flex flex-1 flex-col gap-0.5" aria-label="Main">
             {NAV.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = isActive(pathname, item.href);
               const Icon = item.icon;
               return (
                 <Link
@@ -89,8 +102,8 @@ export function AppShell({
         </div>
       </aside>
 
-      {/* Mobile top bar */}
-      <div className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur lg:hidden">
+      {/* Mobile top bar (slim) */}
+      <div className="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Link href="/dashboard" className="flex items-center gap-2">
             <span className="flex size-7 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">
@@ -106,9 +119,23 @@ export function AppShell({
             Sign out
           </button>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-2" aria-label="Main">
-          {NAV.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+      </div>
+
+      {/* Main content */}
+      <div className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-10 lg:pt-10">
+          {children}
+        </div>
+      </div>
+
+      {/* Mobile bottom navigation */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        <div className="grid grid-cols-5">
+          {primary.map((item) => {
+            const active = isActive(pathname, item.href);
             const Icon = item.icon;
             return (
               <Link
@@ -116,22 +143,54 @@ export function AppShell({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                  active ? "bg-teal-700 text-white" : "bg-stone-100 text-stone-600 hover:bg-stone-200",
+                  "flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
+                  active ? "text-teal-700" : "text-stone-400 hover:text-stone-700",
                 )}
               >
-                <Icon className="size-3.5" />
+                <Icon className={cn("size-5", active && "text-teal-700")} />
                 {item.label}
               </Link>
             );
           })}
-        </nav>
-      </div>
+        </div>
 
-      {/* Main content */}
-      <div className="min-w-0 flex-1">
-        <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">{children}</div>
-      </div>
+        {/* "More" flyout */}
+        <div className={cn("absolute inset-x-0 bottom-full", moreOpen ? "block" : "hidden")}>
+          <div className="mx-3 mb-2 grid grid-cols-2 gap-2 rounded-xl border border-stone-200 bg-white p-3 shadow-lg">
+            {MOBILE_MORE.map((item) => {
+              const active = isActive(pathname, item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMoreOpen(false)}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-3 py-3 text-sm font-medium transition-colors",
+                    active ? "bg-teal-50 text-teal-900" : "text-stone-600 hover:bg-stone-100",
+                  )}
+                >
+                  <Icon className={cn("size-4", active ? "text-teal-700" : "text-stone-400")} />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMoreOpen(!moreOpen)}
+          aria-expanded={moreOpen}
+          className={cn(
+            "absolute -top-12 right-3 flex items-center gap-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-medium shadow-sm transition-colors",
+            moreOpen ? "text-teal-700" : "text-stone-500 hover:text-stone-800",
+          )}
+        >
+          <MoreHorizontal className="size-3.5" />
+          {moreOpen ? "Close" : "More"}
+        </button>
+      </nav>
     </div>
   );
 }

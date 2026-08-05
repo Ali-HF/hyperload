@@ -387,7 +387,7 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
 
       {/* Sticky rest bar */}
       {rest && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-stone-200 bg-white/95 backdrop-blur lg:bottom-0">
           <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:px-6">
             <div className="flex items-center gap-4">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
