@@ -1,0 +1,3 @@
+{
+  "buildCommand": "node scripts/prepare-prod-schema.mjs && prisma generate && prisma db push && next build"
+}

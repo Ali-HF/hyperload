@@ -1,0 +1,206 @@
+// ------------------------------------------------------------------
+// Personal AI Trainer — Prisma schema
+//
+// Local development uses SQLite. For production, change the datasource
+// provider to "postgresql" and set DATABASE_URL to a Postgres connection
+// string — every model below is Postgres-compatible as-is.
+// ------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  email               String   @unique
+  name                String?
+  passwordHash        String
+  age                 Int?
+  sex                 String? // "male" | "female" | "other"
+  heightCm            Float?
+  trainingYears       Float?
+  goals               String? // free-text training goals
+  preferredSplit      String? // "PPL" | "UpperLower" | "FullBody" | "Arnold" | "Bro"
+  gymEquipment        String? // comma-separated: "barbell,dumbbells,rack,cables,machine"
+  dailyCalorieTarget  Int?
+  dailyProteinTarget  Int? // grams
+  createdAt           DateTime @default(now())
+
+  workouts     Workout[]
+  nutrition    NutritionLog[]
+  bodyWeights  BodyWeightLog[]
+  recovery     RecoveryLog[]
+  sleep        SleepLog[]
+  lifestyle    LifestyleLog[]
+  measurements MeasurementLog[]
+  media        Media[]
+  aiPlans      AIPlan[]
+}
+
+// --- Training -------------------------------------------------------
+
+model Workout {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime      @default(now())
+  name      String? // e.g. "Push Day", "Upper A"
+  notes     String?
+  sets      ExerciseSet[]
+  createdAt DateTime      @default(now())
+
+  @@index([userId, date])
+}
+
+model ExerciseSet {
+  id          String   @id @default(cuid())
+  workoutId   String
+  workout     Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise    String // e.g. "Bench Press"
+  muscleGroup String // e.g. "Chest"
+  equipment   String? // "Barbell" | "Dumbbell" | "Machine" | "Cable" | "Bodyweight"
+  category    String? // "compound" | "isolation"
+  setNumber   Int
+  reps        Int
+  weightKg    Float?
+  rpe         Float? // Rate of Perceived Exertion (1–10)
+  rir         Int? // Reps In Reserve
+  notes       String?
+
+  @@index([workoutId])
+  @@index([exercise])
+}
+
+// --- Nutrition ------------------------------------------------------
+
+model NutritionLog {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date     DateTime @default(now())
+  calories Int
+  protein  Int // grams
+  carbs    Int?
+  fat      Int?
+  fiber    Int?
+
+  @@index([userId, date])
+}
+
+model BodyWeightLog {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date     DateTime @default(now())
+  weightKg Float
+
+  @@index([userId, date])
+}
+
+// --- Recovery & subjective wellbeing --------------------------------
+
+model RecoveryLog {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date          DateTime @default(now())
+  dietAdherence Int? // 1–10
+  hunger        Int? // 1–10
+  energy        Int? // 1–10
+  digestion     Int? // 1–10
+  soreness      Int? // 1–10 (higher = more sore)
+  jointNiggles  Int? // 1–10
+  fatigue       Int? // 1–10
+  notes         String?
+
+  @@index([userId, date])
+}
+
+model SleepLog {
+  id      String   @id @default(cuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date    DateTime @default(now())
+  hours   Float
+  quality Int? // 1–10
+
+  @@index([userId, date])
+}
+
+model LifestyleLog {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         DateTime @default(now())
+  stress       Int? // 1–10
+  steps        Int?
+  hydrationL   Float? // litres
+  menstrual    String? // "none" | "period" | "follicular" | "ovulation" | "luteal"
+  notes        String?
+
+  @@index([userId, date])
+}
+
+// --- Body composition ------------------------------------------------
+
+model MeasurementLog {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime @default(now())
+  waistCm    Float?
+  chestCm    Float?
+  armCm      Float?
+  thighCm    Float?
+  bodyFatPct Float?
+  method     String? // "dexa" | "calipers" | "bioimpedance" | "estimate"
+
+  @@index([userId, date])
+}
+
+// --- Media (progress photos / form videos) ---------------------------
+
+model Media {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // "progressPhoto" | "formVideo"
+  url       String
+  key       String
+  mimeType  String?
+  sizeBytes Int?
+  date      DateTime @default(now())
+  note      String?
+
+  @@index([userId, type, date])
+}
+
+// --- AI coach --------------------------------------------------------
+
+model AIPlan {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // "split" | "nutrition" | "coach" | "alternatives"
+  title     String?
+  content   String // markdown produced by Gemini
+  createdAt DateTime @default(now())
+
+  @@index([userId, kind])
+}
+
+// --- Exercise catalogue (seeded) -------------------------------------
+
+model Exercise {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  muscleGroup String
+  equipment   String
+  category    String // "compound" | "isolation"
+  isPrimary   Boolean @default(true)
+}
