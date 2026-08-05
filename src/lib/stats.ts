@@ -165,10 +165,7 @@ export function detectPlateaus(sets: SetWithWorkout[]): PlateauResult[] {
 }
 
 /** 7-day rolling average of body weight. */
-export function rollingBodyWeight(
-  entries: { date: Date; weightKg: number }[],
-  now: Date = new Date(),
-) {
+export function rollingBodyWeight(entries: { date: Date; weightKg: number }[]) {
   const sorted = [...entries].sort((a, b) => a.date.getTime() - b.date.getTime());
   if (sorted.length === 0) return [];
   const out: { date: string; weightKg: number; rollingAvg: number | null }[] = [];
