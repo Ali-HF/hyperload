@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 import {
   Activity,
   Bot,
+  CalendarCheck,
   Dumbbell,
   Footprints,
   LayoutDashboard,
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/today", label: "Today", icon: CalendarCheck },
   { href: "/training", label: "Training", icon: Dumbbell },
   { href: "/nutrition", label: "Nutrition", icon: Utensils },
   { href: "/recovery", label: "Recovery", icon: Activity },

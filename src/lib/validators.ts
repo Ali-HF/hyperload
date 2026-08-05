@@ -102,4 +102,13 @@ export const aiPlanSchema = z.object({
   equipment: z.string().max(300).optional(),
 });
 
+export const splitIntakeSchema = z.object({
+  daysPerWeek: z.coerce.number().int().min(2).max(6),
+  goal: z.enum(["strength", "hypertrophy", "fat loss", "general fitness"]),
+  experience: z.enum(["beginner", "intermediate", "advanced"]),
+  equipment: z.array(z.string().min(1).max(40)).max(12),
+  splitStyle: z.string().max(40).optional(),
+  notes: z.string().max(600).optional(),
+});
+
 export const profileUpdateSchema = profileSchema;

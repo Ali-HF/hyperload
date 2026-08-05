@@ -50,3 +50,75 @@ export function alternativesPrompt(exercise: string, availableEquipment: string)
     user: `Exercise: ${exercise}\nAvailable equipment: ${availableEquipment || "bodyweight only"}\n\nReturn the JSON.`,
   };
 }
+
+export interface SplitIntake {
+  daysPerWeek: number;
+  goal: string;
+  experience: string;
+  equipment: string[];
+  splitStyle?: string;
+  notes?: string;
+}
+
+export interface SplitDayExercise {
+  name: string;
+  muscleGroup: string;
+  sets: number;
+  reps: string;
+  weightKg?: number | null;
+  rpe?: number | null;
+  restSec?: number | null;
+  note?: string;
+}
+
+export interface SplitPlanJson {
+  title: string;
+  overview: string;
+  days: {
+    name: string;
+    focus: string;
+    exercises: SplitDayExercise[];
+  }[];
+}
+
+const JSON_SCHEMA = `{
+  "title": "short plan name",
+  "overview": "2-3 sentence rationale grounded in their data",
+  "days": [
+    {
+      "name": "Day 1 - Push",
+      "focus": "Chest, Shoulders, Triceps",
+      "exercises": [
+        {
+          "name": "Bench Press",
+          "muscleGroup": "Chest",
+          "sets": 4,
+          "reps": "6-8",
+          "weightKg": 82.5,
+          "rpe": 8,
+          "restSec": 150,
+          "note": "optional coaching cue"
+        }
+      ]
+    }
+  ]
+}`;
+
+export function splitPlanPrompt(ctx: AiContext, intake: SplitIntake): { system: string; user: string } {
+  const equipment = intake.equipment.length ? intake.equipment.join(", ") : "bodyweight only";
+  const answers = [
+    `Days per week: ${intake.daysPerWeek}`,
+    `Main goal: ${intake.goal}`,
+    `Experience: ${intake.experience}`,
+    `Equipment available: ${equipment}`,
+    intake.splitStyle ? `Split preference: ${intake.splitStyle}` : null,
+    intake.notes ? `Notes / limitations: ${intake.notes}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return {
+    system: `${COACH_PERSONA}\n\nYou are generating a weekly training split. Respond with JSON only, matching this exact shape (no markdown fences):\n\n${JSON_SCHEMA}\n\nRules:\n- weightKg must be a concrete number in kg based on the athlete's logged lifts where possible; scale with the Epley formula for the target rep range. Use null only when you genuinely cannot estimate.\n- reps can be a range like \"6-8\" or a fixed number.\n- Every day must have 4-7 exercises. Include compound lifts first, then accessories.\n- Respect equipment: do not prescribe equipment they lack; if a key lift needs missing equipment, substitute a same-pattern exercise they can do.\n- Match day count exactly (${intake.daysPerWeek}) and balance volume across the week.\n- Sets/reps/loads must match the athlete's experience level and goal.`,
+    user: `${contextBlock(ctx)}\n\nATHLETE'S ANSWERS TO YOUR INTAKE QUESTIONS\n${answers}\n\nBuild the split now. Return ONLY the JSON object.`,
+  };
+}

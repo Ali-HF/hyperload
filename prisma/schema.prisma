@@ -189,9 +189,47 @@ model AIPlan {
   kind      String // "split" | "nutrition" | "coach" | "alternatives"
   title     String?
   content   String // markdown produced by Gemini
+  active    Boolean  @default(false) // the plan the Today view runs from
   createdAt DateTime @default(now())
 
+  days PlanDay[]
+
   @@index([userId, kind])
+  @@index([userId, active])
+}
+
+// --- Structured training plans (AI-generated, drive the Today view) ---
+
+model PlanDay {
+  id        String          @id @default(cuid())
+  planId    String
+  plan      AIPlan          @relation(fields: [planId], references: [id], onDelete: Cascade)
+  dayNumber Int
+  name      String? // e.g. "Push Day"
+  focus     String? // e.g. "Chest · Shoulders · Triceps"
+  exercises PlanExercise[]
+
+  @@index([planId, dayNumber])
+}
+
+model PlanExercise {
+  id          String   @id @default(cuid())
+  planDayId   String
+  planDay     PlanDay  @relation(fields: [planDayId], references: [id], onDelete: Cascade)
+  name        String
+  muscleGroup String?
+  sets        Int
+  reps        String // "8-10", "5" etc. (range or fixed)
+  weightKg    Float?
+  rpe         Float?
+  restSec     Int?
+  order       Int      @default(0)
+  status      String   @default("pending") // pending | done
+  feeling     String? // easy | good | tough | failed
+  workoutId   String? // Workout auto-created when marked done
+  completedAt DateTime?
+
+  @@index([planDayId])
 }
 
 // --- Exercise catalogue (seeded) -------------------------------------

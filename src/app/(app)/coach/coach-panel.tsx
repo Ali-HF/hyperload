@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button, Card, EmptyState, Field, Input, Textarea } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
+import { SplitWizard, SplitPlanView, type SplitResult } from "./split-wizard";
 
 type Mode = "split" | "nutrition" | "coach";
 
@@ -34,6 +35,7 @@ export function CoachPanel({ initialMode }: { initialMode: Mode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [current, setCurrent] = useState<Plan | null>(null);
+  const [splitResult, setSplitResult] = useState<SplitResult | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -148,13 +150,30 @@ export function CoachPanel({ initialMode }: { initialMode: Mode }) {
             </Field>
           )}
 
-          <div className="flex items-center gap-3">
-            <Button onClick={generate} loading={loading}>
-              {mode === "coach" ? "Ask the coach" : `Generate ${activeMode.label.toLowerCase()}`}
-            </Button>
-            {error && <span className="text-sm text-red-600">{error}</span>}
-          </div>
+          {mode === "split" ? (
+            <SplitWizard
+              onGenerated={(result) => {
+                setSplitResult(result);
+                setCurrent(null);
+                setError(null);
+                loadPlans();
+              }}
+            />
+          ) : (
+            <div className="flex items-center gap-3">
+              <Button onClick={generate} loading={loading}>
+                Generate {activeMode.label.toLowerCase()}
+              </Button>
+              {error && <span className="text-sm text-red-600">{error}</span>}
+            </div>
+          )}
         </Card>
+
+        {mode === "split" && splitResult && (
+          <Card title="Your training split" subtitle="Saved as your active plan" bodyClassName="p-5">
+            <SplitPlanView result={splitResult} />
+          </Card>
+        )}
 
         {current && (
           <Card title={current.title} subtitle="Generated just now from your live data" bodyClassName="p-0">
@@ -164,9 +183,15 @@ export function CoachPanel({ initialMode }: { initialMode: Mode }) {
           </Card>
         )}
 
-        {!current && !error && !loading && (
+        {!current && !splitResult && !error && !loading && (
           <Card title="How the coach works">
             <ul className="space-y-2.5 text-sm leading-6 text-stone-600">
+              {mode === "split" ? (
+                <li className="flex gap-2.5">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-teal-600" />
+                  Answer the intake questions — days, goal, equipment — and the coach builds a full week with exact sets, reps and weights for every movement, then you run it from Today.
+                </li>
+              ) : null}
               <li className="flex gap-2.5">
                 <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-teal-600" />
                 It reads your last 8 weeks of training — volume per muscle group, best lifts and detected plateaus.
