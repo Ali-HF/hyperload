@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validators";
 
 // Precomputed bcrypt hash used to equalize response time for unknown emails.
-const DUMMY_HASH = "$2a$12$C6UzMDM.H6dfI/f/IKcEeO7tLQYdR0Yd0p0X0Y0Y0Y0Y0Y0Y0Y0Y0Y";
+const DUMMY_HASH = "$2b$12$0D93b5DEPoYHxTxdL4iAcOPPaG26vdVaGhsT7myGRfqbxdcLDtPJO";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },

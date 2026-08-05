@@ -9,7 +9,10 @@ export async function middleware(req: NextRequest) {
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET,
-    // The cookie name varies by secure/HTTPS context; getToken handles both.
+    // Production (HTTPS) sets __Secure-authjs.session-token; localhost (HTTP)
+    // sets authjs.session-token. getToken defaults to the insecure name, so
+    // pin it to the actual protocol.
+    secureCookie: req.nextUrl.protocol === "https:",
   });
 
   // Public API endpoints.
