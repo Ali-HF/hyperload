@@ -35,7 +35,11 @@ const FEELINGS: { value: string; label: string }[] = [
 
 export function TodayClient({ plan }: { plan: { id: string; title: string; days: Day[] } | null }) {
   const [days, setDays] = useState<Day[]>(plan?.days ?? []);
-  const [activeDayId, setActiveDayId] = useState<string | null>(null);
+  // Open the next day that still has work to do, falling back to day one.
+  const [activeDayId, setActiveDayId] = useState<string | null>(() => {
+    const next = plan?.days.find((d) => d.exercises.some((e) => e.status !== "done"));
+    return next?.id ?? plan?.days[0]?.id ?? null;
+  });
   const [busy, setBusy] = useState<string | null>(null);
 
   const activeDay = useMemo(() => {
@@ -177,6 +181,7 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
                     </div>
                     <button
                       type="button"
+                      aria-pressed={done}
                       disabled={busy === ex.id}
                       onClick={() => patch(ex.id, { status: done ? "pending" : "done" })}
                       className={cn(
@@ -187,7 +192,7 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
                       )}
                     >
                       {done ? <Check className="size-4" /> : <CircleDashed className="size-4" />}
-                      {done ? "Done" : "Done"}
+                      {done ? "Done" : "Mark done"}
                     </button>
                   </div>
 

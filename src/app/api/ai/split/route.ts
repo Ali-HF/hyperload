@@ -1,13 +1,18 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { generateJson, GeminiError, geminiConfigured } from "@/lib/gemini";
+import { generateJson, geminiConfigured } from "@/lib/gemini";
 import { buildAiContext } from "@/lib/ai-context";
 import { splitPlanPrompt, type SplitIntake, type SplitPlanJson } from "@/lib/ai-prompts";
 import { splitIntakeSchema } from "@/lib/validators";
 import { epley, jsonError } from "@/lib/utils";
 import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
+
+// Gemini JSON mode occasionally stringifies numbers; coerce them back while
+// preserving null (z.coerce.number() would turn null into 0).
+const num = (schema: z.ZodNumber) =>
+  z.preprocess((v) => (typeof v === "string" && v.trim() !== "" ? Number(v) : v), schema);
 
 const planShape = z.object({
   title: z.string().min(1).max(80),
@@ -21,12 +26,12 @@ const planShape = z.object({
           .array(
             z.object({
               name: z.string().min(1).max(80),
-              muscleGroup: z.string().max(40),
-              sets: z.number().int().min(1).max(12),
+              muscleGroup: z.string().min(1).max(40),
+              sets: z.coerce.number().int().min(1).max(12),
               reps: z.string().min(1).max(12),
-              weightKg: z.number().min(0).max(2000).nullable().optional(),
-              rpe: z.number().min(1).max(10).nullable().optional(),
-              restSec: z.number().int().min(0).max(900).nullable().optional(),
+              weightKg: num(z.number().min(0).max(2000)).nullable().optional(),
+              rpe: num(z.number().min(1).max(10)).nullable().optional(),
+              restSec: num(z.number().int().min(0).max(900)).nullable().optional(),
               note: z.string().max(200).optional(),
             }),
           )
@@ -53,23 +58,41 @@ function markdownFromPlan(plan: SplitPlanJson): string {
 }
 
 /** Suggest a working weight for a target rep range from the user's latest logged lift. */
-async function suggestWeight(userId: string, exercise: string, targetReps: string): Promise<number | null> {
+function suggestWeight(
+  latestByExercise: Map<string, { weightKg: number; reps: number }>,
+  exercise: string,
+  targetReps: string,
+): number | null {
   const firstRep = parseInt(targetReps.split("-")[0] ?? "8", 10);
   if (Number.isNaN(firstRep) || firstRep < 1) return null;
-  const latest = await prisma.exerciseSet.findFirst({
-    where: { workout: { userId }, exercise, weightKg: { not: null } },
-    orderBy: { workout: { date: "desc" } },
-    select: { weightKg: true, reps: true },
-  });
-  if (!latest?.weightKg) return null;
+  const latest = latestByExercise.get(exercise);
+  if (!latest) return null;
   const e1rm = epley(latest.weightKg, latest.reps || firstRep);
   const suggested = e1rm / (1 + firstRep / 30);
   return Math.max(2.5, Math.round(suggested / 2.5) * 2.5);
 }
 
+/** One query for the user's most recent working weight per exercise (avoids N+1). */
+async function latestLiftsByExercise(userId: string): Promise<Map<string, { weightKg: number; reps: number }>> {
+  const sets = await prisma.exerciseSet.findMany({
+    where: { workout: { userId }, weightKg: { not: null } },
+    orderBy: { workout: { date: "desc" } },
+    select: { exercise: true, weightKg: true, reps: true },
+    take: 400,
+  });
+  const map = new Map<string, { weightKg: number; reps: number }>();
+  for (const s of sets) {
+    if (!map.has(s.exercise) && s.weightKg != null) {
+      map.set(s.exercise, { weightKg: s.weightKg, reps: s.reps });
+    }
+  }
+  return map;
+}
+
 /** Deterministic split built from the exercise catalogue when Gemini is unavailable. */
 async function buildFallback(userId: string, intake: SplitIntake): Promise<SplitPlanJson> {
   const days: SplitPlanJson["days"] = [];
+  const latestByExercise = await latestLiftsByExercise(userId);
 
   const style = intake.splitStyle?.toLowerCase() ?? "";
   const useUpperLower = style.includes("upper") || style.includes("lower") || intake.daysPerWeek === 4;
@@ -128,7 +151,7 @@ async function buildFallback(userId: string, intake: SplitIntake): Promise<Split
       const isIsolation = primary.category === "isolation";
       const reps = isIsolation ? "10-12" : intake.goal === "strength" ? "5" : "8-10";
       const sets = isIsolation ? 3 : intake.goal === "strength" ? 5 : 4;
-      const weightKg = await suggestWeight(userId, primary.name, reps);
+      const weightKg = suggestWeight(latestByExercise, primary.name, reps);
       exercises.push({
         name: primary.name,
         muscleGroup: group,
@@ -179,17 +202,14 @@ export async function POST(req: NextRequest) {
       const raw = await generateJson<unknown>(user, { system, temperature: 0.5, maxOutputTokens: 8192 });
       const checked = planShape.safeParse(raw);
       if (checked.success) {
-        plan = checked.data;
+        // Clamp to the requested day count — the model occasionally over-delivers.
+        plan = { ...checked.data, days: checked.data.days.slice(0, intake.daysPerWeek) };
         source = "gemini";
       } else {
         plan = await buildFallback(userId, intake);
       }
-    } catch (err) {
-      if (err instanceof GeminiError && err.status === 503) {
-        plan = await buildFallback(userId, intake);
-      } else {
-        plan = await buildFallback(userId, intake);
-      }
+    } catch {
+      plan = await buildFallback(userId, intake);
     }
   } else {
     plan = await buildFallback(userId, intake);
@@ -197,36 +217,38 @@ export async function POST(req: NextRequest) {
 
   const content = markdownFromPlan(plan);
 
-  // Deactivate other plans, then persist this one as the active split.
-  await prisma.aIPlan.updateMany({ where: { userId }, data: { active: false } });
-  const saved = await prisma.aIPlan.create({
-    data: {
-      userId,
-      kind: "split",
-      title: plan.title,
-      content,
-      active: true,
-      days: {
-        create: plan.days.map((day, i) => ({
-          dayNumber: i + 1,
-          name: day.name,
-          focus: day.focus,
-          exercises: {
-            create: day.exercises.map((ex, j) => ({
-              name: ex.name,
-              muscleGroup: ex.muscleGroup,
-              sets: ex.sets,
-              reps: ex.reps,
-              weightKg: ex.weightKg ?? null,
-              rpe: ex.rpe ?? null,
-              restSec: ex.restSec ?? null,
-              order: j,
-            })),
-          },
-        })),
+  // Atomically deactivate other plans and persist this one as the active split.
+  const saved = await prisma.$transaction(async (tx) => {
+    await tx.aIPlan.updateMany({ where: { userId }, data: { active: false } });
+    return tx.aIPlan.create({
+      data: {
+        userId,
+        kind: "split",
+        title: plan.title,
+        content,
+        active: true,
+        days: {
+          create: plan.days.map((day, i) => ({
+            dayNumber: i + 1,
+            name: day.name,
+            focus: day.focus,
+            exercises: {
+              create: day.exercises.map((ex, j) => ({
+                name: ex.name,
+                muscleGroup: ex.muscleGroup,
+                sets: ex.sets,
+                reps: ex.reps,
+                weightKg: ex.weightKg ?? null,
+                rpe: ex.rpe ?? null,
+                restSec: ex.restSec ?? null,
+                order: j,
+              })),
+            },
+          })),
+        },
       },
-    },
-    include: { days: { include: { exercises: { orderBy: { order: "asc" } } }, orderBy: { dayNumber: "asc" } } },
+      include: { days: { include: { exercises: { orderBy: { order: "asc" } } }, orderBy: { dayNumber: "asc" } } },
+    });
   });
 
   return Response.json({ id: saved.id, title: saved.title, source, plan }, { status: 201 });

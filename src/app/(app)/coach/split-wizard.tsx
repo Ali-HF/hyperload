@@ -281,7 +281,11 @@ export function SplitPlanView({ result }: { result: SplitResult }) {
                     <span className="rounded-md bg-stone-100 px-2 py-1">{ex.sets} × {ex.reps}</span>
                     {ex.weightKg != null && <span className="rounded-md bg-stone-100 px-2 py-1">{ex.weightKg} kg</span>}
                     {ex.rpe != null && <span className="rounded-md bg-stone-100 px-2 py-1">RPE {ex.rpe}</span>}
-                    {ex.restSec != null && <span className="hidden rounded-md bg-stone-100 px-2 py-1 sm:inline">{Math.round(ex.restSec / 60)} min rest</span>}
+                    {ex.restSec != null && ex.restSec > 0 && (
+                      <span className="hidden rounded-md bg-stone-100 px-2 py-1 sm:inline">
+                        {ex.restSec < 60 ? `${ex.restSec}s` : `${Math.round(ex.restSec / 60)} min`} rest
+                      </span>
+                    )}
                   </div>
                 </li>
               ))}
