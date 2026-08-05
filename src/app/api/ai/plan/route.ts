@@ -6,11 +6,17 @@ import { buildAiContext } from "@/lib/ai-context";
 import { splitPrompt, nutritionPrompt, coachPrompt } from "@/lib/ai-prompts";
 import { aiPlanSchema } from "@/lib/validators";
 import { jsonError } from "@/lib/utils";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return jsonError("Unauthorized", 401);
   const userId = session.user.id;
+
+  // Gemini calls cost money — cap each user at 10 generations per hour.
+  if (!rateLimit(`ai:${userId}`, 10, 60 * 60 * 1000)) {
+    return jsonError("You've reached the AI generation limit for this hour. Please try again later.", 429);
+  }
 
   let body: unknown;
   try {

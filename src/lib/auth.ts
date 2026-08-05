@@ -4,6 +4,9 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validators";
 
+// Precomputed bcrypt hash used to equalize response time for unknown emails.
+const DUMMY_HASH = "$2a$12$C6UzMDM.H6dfI/f/IKcEeO7tLQYdR0Yd0p0X0Y0Y0Y0Y0Y0Y0Y0Y0Y";
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: {
@@ -23,7 +26,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const user = await prisma.user.findUnique({
           where: { email: parsed.data.email.toLowerCase() },
         });
-        if (!user) return null;
+        if (!user) {
+          // Burn comparable time for unknown emails to blunt user enumeration.
+          await bcrypt.compare(parsed.data.password, DUMMY_HASH);
+          return null;
+        }
 
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!valid) return null;
@@ -50,10 +57,3 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
 });
 
-/** Convenience: current user id from a server-side `auth()` call. */
-export async function requireUserId(): Promise<string> {
-  const session = await auth();
-  const userId = session?.user?.id;
-  if (!userId) throw new Error("UNAUTHENTICATED");
-  return userId;
-}

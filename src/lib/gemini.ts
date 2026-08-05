@@ -53,12 +53,12 @@ export async function generateContent(prompt: string, options: GenerateOptions =
   let res: Response;
   try {
     res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent?key=${API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // Header-based auth keeps the key out of URLs and proxy logs.
+        headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY },
         body: JSON.stringify(body),
-        // The key must not leak into error stacks.
         signal: AbortSignal.timeout(90_000),
       },
     );

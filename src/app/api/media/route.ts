@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { deleteFile } from "@/lib/storage";
 import { jsonError } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
@@ -29,5 +30,6 @@ export async function DELETE(req: NextRequest) {
   if (!item) return jsonError("Media not found", 404);
 
   await prisma.media.delete({ where: { id } });
+  await deleteFile(item.key);
   return Response.json({ ok: true });
 }

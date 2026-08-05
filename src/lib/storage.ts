@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { randomUUID } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
@@ -84,7 +84,31 @@ export async function uploadFile(opts: {
 /** Maximum accepted upload size, in bytes (25 MB — videos). */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
+// SVG and HTML-like types are explicitly rejected: they can carry scripts
+// and would be served inline, creating a stored-XSS surface.
+const BLOCKED_MIME = new Set(["image/svg+xml", "text/html", "application/xhtml+xml"]);
 const ALLOWED_PREFIXES = ["image/", "video/"];
 export function isAllowedMime(mimeType: string): boolean {
-  return ALLOWED_PREFIXES.some((p) => mimeType.startsWith(p));
+  if (!mimeType || BLOCKED_MIME.has(mimeType.toLowerCase())) return false;
+  return ALLOWED_PREFIXES.some((p) => mimeType.toLowerCase().startsWith(p));
+}
+
+/** Remove a stored object (S3 or local fallback). Returns false if already gone. */
+export async function deleteFile(key: string): Promise<boolean> {
+  const store = s3();
+  if (store) {
+    try {
+      await store.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  try {
+    const { rm } = await import("fs/promises");
+    await rm(path.join(process.cwd(), "public", "uploads", key), { force: true });
+    return true;
+  } catch {
+    return false;
+  }
 }

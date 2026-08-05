@@ -88,10 +88,20 @@ export function ProgressionPanel({ loggedExercises }: { loggedExercises: string[
                     <p className="py-8 text-center text-sm text-stone-400">Not enough sessions for a trend yet.</p>
                   )}
                   {plateauForSelected && (
-                    <Badge tone={plateauForSelected.changePct !== null && plateauForSelected.changePct < 2 ? "amber" : "teal"}>
-                      {plateauForSelected.changePct !== null && plateauForSelected.changePct < 2
+                    <Badge
+                      tone={
+                        plateauForSelected.trend === "plateau"
+                          ? "amber"
+                          : plateauForSelected.trend === "progressing"
+                            ? "teal"
+                            : "neutral"
+                      }
+                    >
+                      {plateauForSelected.trend === "plateau"
                         ? "Possible plateau"
-                        : "Progressing"}
+                        : plateauForSelected.trend === "progressing"
+                          ? "Progressing"
+                          : "Insufficient data"}
                     </Badge>
                   )}
                 </div>

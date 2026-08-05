@@ -3,11 +3,17 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isAllowedMime, MAX_UPLOAD_BYTES, uploadFile } from "@/lib/storage";
 import { jsonError } from "@/lib/utils";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user?.id) return jsonError("Unauthorized", 401);
   const userId = session.user.id;
+
+  // 30 uploads per hour per user.
+  if (!rateLimit(`upload:${userId}`, 30, 60 * 60 * 1000)) {
+    return jsonError("Too many uploads. Please try again later.", 429);
+  }
 
   let form: FormData;
   try {

@@ -1,4 +1,4 @@
-import { addDays, addWeeks, differenceInCalendarDays, formatISO, startOfWeek } from "date-fns";
+import { addWeeks, differenceInCalendarDays, format, formatISO, startOfWeek } from "date-fns";
 import type { ExerciseSet, Workout } from "@prisma/client";
 import { epley } from "@/lib/utils";
 
@@ -12,18 +12,18 @@ export function weeklyVolumeByMuscleGroup(
   weeks: number,
   now: Date = new Date(),
 ) {
-  const buckets = new Map<string, { weekStart: string; volume: number }>();
+  // Key buckets by the *local* date string so labels never shift across timezones.
+  const localDay = (d: Date) => format(d, "yyyy-MM-dd");
+  const buckets = new Map<string, { weekStart: Date; volume: number }>();
   for (let i = weeks - 1; i >= 0; i--) {
     const start = startOfWeek(addWeeks(now, -i), { weekStartsOn: 1 });
-    buckets.set(start.toISOString(), { weekStart: start.toISOString(), volume: 0 });
+    buckets.set(localDay(start), { weekStart: start, volume: 0 });
   }
 
   const perGroup = new Map<string, { label: string; data: { week: string; volume: number }[] }>();
-  const weekLabel = (startIso: string) => startIso.slice(0, 10);
 
   for (const s of sets) {
-    const weekStart = startOfWeek(s.workout.date, { weekStartsOn: 1 });
-    const key = weekStart.toISOString();
+    const key = localDay(startOfWeek(s.workout.date, { weekStartsOn: 1 }));
     if (!buckets.has(key)) continue; // outside window
     const vol = (s.weightKg ?? 0) * s.reps;
     if (vol <= 0) continue;
@@ -31,16 +31,16 @@ export function weeklyVolumeByMuscleGroup(
     if (!perGroup.has(group)) {
       perGroup.set(group, {
         label: group,
-        data: [...buckets.values()].map((b) => ({ week: weekLabel(b.weekStart), volume: 0 })),
+        data: [...buckets.values()].map((b) => ({ week: localDay(b.weekStart), volume: 0 })),
       });
     }
     const entry = perGroup.get(group)!;
-    const datum = entry.data.find((d) => d.week === weekLabel(key));
+    const datum = entry.data.find((d) => d.week === key);
     if (datum) datum.volume += vol;
   }
 
   return {
-    weeks: [...buckets.values()].map((b) => weekLabel(b.weekStart)),
+    weeks: [...buckets.values()].map((b) => localDay(b.weekStart)),
     groups: [...perGroup.values()].map((g) => ({
       label: g.label,
       data: g.data.map((d) => ({ ...d, volume: Math.round(d.volume) })),
@@ -115,6 +115,7 @@ export function detectPlateaus(sets: SetWithWorkout[]): PlateauResult[] {
     const existing = pts.find((p) => p.date === formatISO(workoutDate, { representation: "date" }));
     if (existing) {
       existing.bestE1RM = Math.max(existing.bestE1RM, s.weightKg ? epley(s.weightKg, Math.max(s.reps, 1)) : 0);
+      existing.bestWeightKg = Math.max(existing.bestWeightKg, s.weightKg ?? 0);
     } else {
       pts.push({
         date: formatISO(workoutDate, { representation: "date" }),
@@ -228,19 +229,4 @@ export function recent<T extends { date: Date }>(items: T[], count: number): T[]
   return [...items].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, count);
 }
 
-export function movingAverage(values: number[], window: number): (number | null)[] {
-  return values.map((_, i) => {
-    if (i < window - 1) return null;
-    const slice = values.slice(i - window + 1, i + 1);
-    return Math.round((slice.reduce((s, v) => s + v, 0) / slice.length) * 10) / 10;
-  });
-}
 
-/** Latest date among mixed log tables (used for "last logged" hints). */
-export function latestDate(...dates: (Date | null | undefined)[]): Date | null {
-  const valid = dates.filter((d): d is Date => d instanceof Date && !Number.isNaN(d.getTime()));
-  if (valid.length === 0) return null;
-  return new Date(Math.max(...valid.map((d) => d.getTime())));
-}
-
-export { addDays };

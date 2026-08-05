@@ -43,6 +43,9 @@ prisma/*.db
 # local media uploads (dev fallback)
 public/uploads/
 
+# Freebuff desktop app data (locked SQLite files break Turbopack's watcher)
+.freebuff/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

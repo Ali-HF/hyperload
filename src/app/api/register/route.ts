@@ -3,8 +3,14 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validators";
 import { jsonError } from "@/lib/utils";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
+  // 5 registrations per 15 minutes per IP.
+  if (!rateLimit(`register:${clientIp(req)}`, 5, 15 * 60 * 1000)) {
+    return jsonError("Too many registration attempts. Please try again later.", 429);
+  }
+
   let body: unknown;
   try {
     body = await req.json();

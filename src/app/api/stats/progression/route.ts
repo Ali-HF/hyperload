@@ -10,8 +10,10 @@ export async function GET(req: NextRequest) {
 
   const exercise = new URL(req.url).searchParams.get("exercise");
 
+  // Only recent history matters for trends; keep the query bounded.
+  const since = new Date(Date.now() - 365 * 864e5);
   const workouts = await prisma.workout.findMany({
-    where: { userId: session.user.id },
+    where: { userId: session.user.id, date: { gte: since } },
     select: { id: true, date: true, sets: true },
   });
   const sets = workouts.flatMap((w) => w.sets.map((s) => ({ ...s, workout: { id: w.id, date: w.date } })));
