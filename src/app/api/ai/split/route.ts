@@ -104,6 +104,21 @@ async function buildFallback(userId: string, intake: SplitIntake): Promise<Split
     equipment.some((e) => name.toLowerCase().includes(e) || e.includes(name.toLowerCase())) ||
     equipment.length === 0; // empty = everything available
 
+  // Respect athletes who must avoid spinal loading (back pain, disc issues, or
+  // simply hating deadlifts): never prescribe the barbell spinal lifts, and
+  // prefer machine/seated leg work.
+  const avoidSpine = /(spine|spinal|back pain|lower back|disc|hernia|deadlift)/i.test(intake.notes ?? "");
+  const spineLoaders = new Set([
+    "Deadlift",
+    "Conventional Deadlift",
+    "Sumo Deadlift",
+    "Romanian Deadlift",
+    "Rack Pull",
+    "Good Morning",
+    "Back Squat",
+    "Front Squat",
+  ]);
+
   const catalogue = await prisma.exercise.findMany({ orderBy: { isPrimary: "desc" } });
 
   // day template: [name, focus, [muscle groups]]
@@ -144,7 +159,11 @@ async function buildFallback(userId: string, intake: SplitIntake): Promise<Split
     const exercises: SplitPlanJson["days"][number]["exercises"] = [];
     for (const group of groups) {
       const picks = catalogue.filter(
-        (c) => c.muscleGroup === group && has(c.equipment) && !exercises.some((e) => e.name === c.name),
+        (c) =>
+          c.muscleGroup === group &&
+          has(c.equipment) &&
+          !(avoidSpine && spineLoaders.has(c.name)) &&
+          !exercises.some((e) => e.name === c.name),
       );
       if (picks.length === 0) continue;
       const primary = picks.filter((p) => p.isPrimary)[0] ?? picks[0];
