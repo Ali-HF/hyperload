@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { AgentWidget } from "@/components/agent-widget";
 import {
   Activity,
   Bot,
@@ -191,6 +192,9 @@ export function AppShell({
           {moreOpen ? "Close" : "More"}
         </button>
       </nav>
+
+      {/* AI coach — available on every tab */}
+      <AgentWidget />
     </div>
   );
 }

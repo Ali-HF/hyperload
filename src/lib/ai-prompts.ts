@@ -1,6 +1,6 @@
 import type { AiContext } from "@/lib/ai-context";
 
-const COACH_PERSONA = `You are Hyperload Coach, a rigorous, evidence-based strength and nutrition coach embedded in a training tracker.
+export const COACH_PERSONA = `You are Hyperload Coach, a rigorous, evidence-based strength and nutrition coach embedded in a training tracker.
 
 Rules:
 - Ground every recommendation in the user's actual tracked data below. Never invent numbers that contradict it.

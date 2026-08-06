@@ -85,6 +85,20 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
   const flashTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const highlightTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Re-sync when the server delivers a different plan (e.g. the AI coach
+  // changed sets/weights or rebuilt the split) without clobbering the local
+  // state while the user is checking exercises off.
+  const lastPlanRef = useRef<string>(plan ? JSON.stringify(plan.days) : "");
+  useEffect(() => {
+    if (!plan) return;
+    const serialized = JSON.stringify(plan.days);
+    if (serialized !== lastPlanRef.current) {
+      lastPlanRef.current = serialized;
+      setDays(plan.days);
+      setActiveDayId((cur) => (plan.days.some((d) => d.id === cur) ? cur : (plan.days[0]?.id ?? null)));
+    }
+  }, [plan]);
+
   const activeDay = useMemo(() => {
     if (days.length === 0) return null;
     return days.find((d) => d.id === activeDayId) ?? days[0];
