@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, CircleDashed, Pause, Play, SkipForward, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ExerciseArt } from "@/components/exercise-art";
 
 interface Exercise {
   id: string;
@@ -298,17 +299,20 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
                   )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className={cn("text-sm font-semibold", done ? "text-stone-400 line-through" : "text-stone-900")}>
-                        {ex.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-stone-500">
-                        {ex.muscleGroup ? `${ex.muscleGroup} · ` : ""}
-                        {ex.sets} × {ex.reps}
-                        {ex.weightKg != null && ` @ ${ex.weightKg} kg`}
-                        {ex.rpe != null && ` · RPE ${ex.rpe}`}
-                        {ex.restSec != null && ` · rest ${ex.restSec}s`}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ExerciseArt name={ex.name} dimmed={done} className="shrink-0" />
+                      <div className="min-w-0">
+                        <p className={cn("text-sm font-semibold", done ? "text-stone-400 line-through" : "text-stone-900")}>
+                          {ex.name}
+                        </p>
+                        <p className="mt-0.5 text-xs text-stone-500">
+                          {ex.muscleGroup ? `${ex.muscleGroup} · ` : ""}
+                          {ex.sets} × {ex.reps}
+                          {ex.weightKg != null && ` @ ${ex.weightKg} kg`}
+                          {ex.rpe != null && ` · RPE ${ex.rpe}`}
+                          {ex.restSec != null && ` · rest ${ex.restSec}s`}
+                        </p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-2">
                       {rowResting && rest && (
