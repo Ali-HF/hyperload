@@ -215,7 +215,7 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
         </p>
         <Link
           href="/coach"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+          className="press-3d mt-5 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 [--press-color:rgba(11,10,4,0.95)]"
         >
           <Play className="size-4" />
           Build my split
@@ -259,12 +259,12 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
               type="button"
               onClick={() => setActiveDayId(d.id)}
               className={cn(
-                "flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
+                "press-3d flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
                 isActive
-                  ? "border-teal-700 bg-teal-700 text-white"
+                  ? "border-teal-700 bg-teal-700 text-white [--press-color:rgba(11,10,4,0.95)]"
                   : done
-                    ? "border-teal-200 bg-teal-50 text-teal-800"
-                    : "border-stone-200 bg-white text-stone-600 hover:border-stone-300",
+                    ? "border-teal-200 bg-teal-50 text-teal-800 [--press-color:rgba(240,222,144,0.95)]"
+                    : "border-stone-200 bg-white text-stone-600 hover:border-stone-300 [--press-color:rgba(215,201,163,0.9)]",
               )}
             >
               {done && <Check className="size-3.5" />}
@@ -322,7 +322,7 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
                           type="button"
                           disabled={busy === ex.id}
                           onClick={() => startRest(ex)}
-                          className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-600 transition-colors hover:border-stone-300 hover:text-stone-900 disabled:opacity-50"
+                          className="press-3d flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm font-medium text-stone-600 transition-colors hover:border-stone-300 hover:text-stone-900 disabled:opacity-50 [--press-color:rgba(215,201,163,0.9)]"
                         >
                           <Timer className="size-4" />
                           Rest
@@ -334,10 +334,10 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
                         disabled={busy === ex.id}
                         onClick={() => toggleDone(ex)}
                         className={cn(
-                          "flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50",
+                          "press-3d flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50",
                           done
-                            ? "bg-teal-700 text-white hover:bg-teal-800"
-                            : "border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100",
+                            ? "bg-teal-700 text-white hover:bg-teal-800 [--press-color:rgba(11,10,4,0.95)]"
+                            : "border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 [--press-color:rgba(240,222,144,0.95)]",
                         )}
                       >
                         {done ? <Check className="size-4" /> : <CircleDashed className="size-4" />}
@@ -436,7 +436,7 @@ export function TodayClient({ plan }: { plan: { id: string; title: string; days:
                     setRest(null);
                     highlightNext();
                   }}
-                  className="flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+                  className="press-3d flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 [--press-color:rgba(11,10,4,0.95)]"
                 >
                   <SkipForward className="size-4" />
                   Skip

@@ -7,6 +7,7 @@ import { rollingBodyWeight, weeklyVolumeByMuscleGroup } from "@/lib/stats";
 import { formatDateFull, formatNumber } from "@/lib/utils";
 import { Badge, Card, SectionHeader, Stat } from "@/components/ui";
 import { BodyWeightChart, VolumeChart } from "@/components/charts";
+import { Decor } from "@/components/logo";
 import { Bot, Dumbbell } from "lucide-react";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -60,7 +61,8 @@ export default async function DashboardPage() {
   const latestWorkoutVolume = latestWorkout?.sets.reduce((s, x) => s + (x.weightKg ?? 0) * x.reps, 0) ?? 0;
 
   return (
-    <>
+    <div className="relative">
+      <Decor count={3} />
       <SectionHeader title={greeting(user?.name)} description={formatDateFull(new Date())} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -145,7 +147,7 @@ export default async function DashboardPage() {
             <div className="mt-4 space-y-2">
               <Link
                 href="/coach"
-                className="flex items-center justify-between rounded-lg border border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:border-teal-300 hover:bg-teal-50"
+                className="press-3d flex items-center justify-between rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:border-teal-600 hover:bg-teal-50 [--press-color:rgba(215,201,163,0.9)]"
               >
                 <span className="flex items-center gap-2">
                   <Bot className="size-4 text-teal-700" /> Ask the coach
@@ -154,7 +156,7 @@ export default async function DashboardPage() {
               </Link>
               <Link
                 href="/coach?mode=split"
-                className="flex items-center justify-between rounded-lg border border-stone-200 px-3.5 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:border-teal-300 hover:bg-teal-50"
+                className="press-3d flex items-center justify-between rounded-lg border border-stone-200 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:border-teal-600 hover:bg-teal-50 [--press-color:rgba(215,201,163,0.9)]"
               >
                 <span className="flex items-center gap-2">
                   <Dumbbell className="size-4 text-teal-700" /> Generate a split
@@ -165,6 +167,6 @@ export default async function DashboardPage() {
           </div>
         </Card>
       </div>
-    </>
+    </div>
   );
 }

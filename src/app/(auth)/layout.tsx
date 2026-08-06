@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { Logo3D } from "@/components/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-col items-center justify-center bg-stone-50 px-4 py-12">
+    <div className="relative flex min-h-full flex-col items-center justify-center bg-stone-50 px-4 py-12">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-teal-100/60 to-transparent"
+        aria-hidden
+      />
       <Link href="/" className="mb-8 flex items-center gap-2.5">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">
-          H
-        </span>
-        <span className="text-[15px] font-semibold tracking-tight text-stone-900">Hyperload</span>
+        <Logo3D />
+        <span className="text-[15px] font-bold tracking-tight text-stone-900">Hyperload</span>
       </Link>
       {children}
     </div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { AgentWidget } from "@/components/agent-widget";
+import { Logo3D } from "@/components/logo";
 import {
   Activity,
   Bot,
@@ -58,10 +59,8 @@ export function AppShell({
       <aside className="hidden w-60 shrink-0 border-r border-stone-200 bg-white lg:flex lg:flex-col">
         <div className="flex h-full flex-col px-4 py-6">
           <Link href="/dashboard" className="mb-8 flex items-center gap-2.5 px-2">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-teal-700 text-sm font-bold text-white">
-              H
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight text-stone-900">Hyperload</span>
+            <Logo3D />
+            <span className="text-[15px] font-bold tracking-tight text-stone-900">Hyperload</span>
           </Link>
 
           <nav className="flex flex-1 flex-col gap-0.5" aria-label="Main">
@@ -76,11 +75,11 @@ export function AppShell({
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "bg-teal-50 text-teal-900"
+                      ? "bg-stone-900 font-semibold text-white shadow-[3px_3px_0_rgba(18,16,6,0.35)]"
                       : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
                   )}
                 >
-                  <Icon className={cn("size-4", active ? "text-teal-700" : "text-stone-400")} />
+                  <Icon className={cn("size-4", active ? "text-teal-400" : "text-stone-400")} />
                   {item.label}
                 </Link>
               );
@@ -107,10 +106,8 @@ export function AppShell({
       <div className="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-teal-700 text-xs font-bold text-white">
-              H
-            </span>
-            <span className="text-sm font-semibold tracking-tight text-stone-900">Hyperload</span>
+            <Logo3D size="sm" />
+            <span className="text-sm font-bold tracking-tight text-stone-900">Hyperload</span>
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: "/" })}
@@ -145,10 +142,15 @@ export function AppShell({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
-                  active ? "text-teal-700" : "text-stone-400 hover:text-stone-700",
+                  active ? "text-stone-900" : "text-stone-400 hover:text-stone-700",
                 )}
               >
-                <Icon className={cn("size-5", active && "text-teal-700")} />
+                <Icon
+                  className={cn(
+                    "size-5 rounded-md transition-colors",
+                    active && "bg-stone-900 p-1 text-teal-400 shadow-[2px_2px_0_rgba(18,16,6,0.4)]",
+                  )}
+                />
                 {item.label}
               </Link>
             );
@@ -168,10 +170,10 @@ export function AppShell({
                   onClick={() => setMoreOpen(false)}
                   className={cn(
                     "flex items-center gap-2.5 rounded-lg px-3 py-3 text-sm font-medium transition-colors",
-                    active ? "bg-teal-50 text-teal-900" : "text-stone-600 hover:bg-stone-100",
+                    active ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100",
                   )}
                 >
-                  <Icon className={cn("size-4", active ? "text-teal-700" : "text-stone-400")} />
+                  <Icon className={cn("size-4", active ? "text-teal-400" : "text-stone-400")} />
                   {item.label}
                 </Link>
               );
@@ -185,7 +187,7 @@ export function AppShell({
           aria-expanded={moreOpen}
           className={cn(
             "absolute -top-12 right-3 flex items-center gap-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[11px] font-medium shadow-sm transition-colors",
-            moreOpen ? "text-teal-700" : "text-stone-500 hover:text-stone-800",
+            moreOpen ? "text-stone-900" : "text-stone-500 hover:text-stone-800",
           )}
         >
           <MoreHorizontal className="size-3.5" />

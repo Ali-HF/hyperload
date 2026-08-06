@@ -18,26 +18,32 @@ import {
   YAxis,
 } from "recharts";
 
-// Muted, calm palette — nothing neon.
+// Warm butter + black palette — clean contrast, nothing neon.
 export const PALETTE = [
-  "#0f766e", // teal-700
-  "#78716c", // stone-500
-  "#b45309", // amber-700
-  "#0369a1", // sky-700
-  "#7c3aed", // violet-700
-  "#be123c", // rose-700
-  "#65a30d", // lime-700
-  "#0891b2", // cyan-700
+  "#e2c53f", // butter
+  "#191609", // warm black
+  "#d0a62e", // deep gold
+  "#8d8060", // sand
+  "#c89b26", // honey
+  "#5f563f", // olive
+  "#b3a67e", // pale sand
+  "#dfbc3d", // marigold
 ];
 
-const AXIS_TICK = { fontSize: 11, fill: "#a8a29e" };
+const AXIS_TICK = { fontSize: 11, fill: "#8d8060" };
 const TOOLTIP_STYLE = {
   fontSize: 12,
   borderRadius: 8,
-  border: "1px solid #e7e5e4",
-  boxShadow: "0 4px 12px rgba(28, 25, 23, 0.08)",
+  border: "1.5px solid #211c10",
+  boxShadow: "3px 3px 0 rgba(18, 16, 6, 0.18)",
   padding: "8px 10px",
 };
+
+const GRID = "#e7dec0";
+const LINE = "#191609";
+const BAR = "#8d8060";
+const HIGHLIGHT = "#e2c53f";
+const GOLD = "#c89b26";
 
 function ChartTooltip() {
   return <Tooltip contentStyle={TOOLTIP_STYLE} />;
@@ -57,8 +63,8 @@ export function VolumeChart({ weeks, groups }: { weeks: string[]; groups: Volume
   return (
     <ResponsiveContainer width="100%" height={280}>
       <BarChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
-        <XAxis dataKey="week" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: "#e7e5e4" }} />
+        <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
+        <XAxis dataKey="week" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID }} />
         <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} />
         <ChartTooltip />
         <Legend wrapperStyle={{ fontSize: 12 }} iconSize={8} />
@@ -86,18 +92,18 @@ export function BodyWeightChart({
   return (
     <ResponsiveContainer width="100%" height={280}>
       <LineChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
-        <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: "#e7e5e4" }} minTickGap={24} />
+        <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
+        <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={24} />
         <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} domain={["auto", "auto"]} />
         <ChartTooltip />
         <Legend wrapperStyle={{ fontSize: 12 }} iconSize={8} />
-        <Line type="monotone" dataKey="weight" name="Body weight (kg)" stroke="#78716c" strokeWidth={1.5} dot={false} />
+        <Line type="monotone" dataKey="weight" name="Body weight (kg)" stroke={BAR} strokeWidth={1.5} dot={false} />
         <Line
           type="monotone"
           dataKey="avg"
           name="7-day rolling avg"
-          stroke="#0f766e"
-          strokeWidth={2}
+          stroke={HIGHLIGHT}
+          strokeWidth={2.5}
           dot={false}
         />
       </LineChart>
@@ -114,14 +120,14 @@ export function NutritionChart({
   return (
     <ResponsiveContainer width="100%" height={280}>
       <ComposedChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
-        <XAxis dataKey="week" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: "#e7e5e4" }} />
+        <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
+        <XAxis dataKey="week" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID }} />
         <YAxis yAxisId="kcal" tick={AXIS_TICK} tickLine={false} axisLine={false} />
         <YAxis yAxisId="g" orientation="right" tick={AXIS_TICK} tickLine={false} axisLine={false} />
         <ChartTooltip />
         <Legend wrapperStyle={{ fontSize: 12 }} iconSize={8} />
-        <Bar yAxisId="kcal" dataKey="calories" name="Calories" fill="#78716c" radius={[4, 4, 0, 0]} maxBarSize={28} />
-        <Line yAxisId="g" type="monotone" dataKey="protein" name="Protein (g)" stroke="#0f766e" strokeWidth={2} dot={false} />
+        <Bar yAxisId="kcal" dataKey="calories" name="Calories" fill={BAR} radius={[4, 4, 0, 0]} maxBarSize={28} />
+        <Line yAxisId="g" type="monotone" dataKey="protein" name="Protein (g)" stroke={HIGHLIGHT} strokeWidth={2.5} dot={false} />
       </ComposedChart>
     </ResponsiveContainer>
   );
@@ -132,9 +138,9 @@ export function RecoveryRadar({ points }: { points: { metric: string; value: num
   return (
     <ResponsiveContainer width="100%" height={280}>
       <RadarChart data={points} outerRadius="70%">
-        <PolarGrid stroke="#e7e5e4" />
-        <PolarAngleAxis dataKey="metric" tick={{ fontSize: 11, fill: "#57534e" }} />
-        <Radar dataKey="value" name="Average (1–10)" stroke="#0f766e" fill="#0f766e" fillOpacity={0.15} strokeWidth={1.5} />
+        <PolarGrid stroke={GRID} />
+        <PolarAngleAxis dataKey="metric" tick={{ fontSize: 11, fill: "#4e452e" }} />
+        <Radar dataKey="value" name="Average (1–10)" stroke={LINE} fill={HIGHLIGHT} fillOpacity={0.35} strokeWidth={2} />
         <ChartTooltip />
       </RadarChart>
     </ResponsiveContainer>
@@ -150,13 +156,13 @@ export function MeasurementsChart({
   return (
     <ResponsiveContainer width="100%" height={280}>
       <LineChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
-        <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: "#e7e5e4" }} minTickGap={24} />
+        <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
+        <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={24} />
         <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} />
         <ChartTooltip />
         <Legend wrapperStyle={{ fontSize: 12 }} iconSize={8} />
-        <Line type="monotone" dataKey="waist" name="Waist (cm)" stroke="#0f766e" strokeWidth={2} dot={false} />
-        <Line type="monotone" dataKey="bodyFat" name="Body fat (%)" stroke="#b45309" strokeWidth={2} dot={false} />
+        <Line type="monotone" dataKey="waist" name="Waist (cm)" stroke={HIGHLIGHT} strokeWidth={2.5} dot={false} />
+        <Line type="monotone" dataKey="bodyFat" name="Body fat (%)" stroke={GOLD} strokeWidth={2.5} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -167,11 +173,11 @@ export function ProgressionChart({ points }: { points: { date: string; e1rm: num
   return (
     <ResponsiveContainer width="100%" height={240}>
       <LineChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
-        <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: "#e7e5e4" }} minTickGap={20} />
+        <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
+        <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={20} />
         <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} domain={["auto", "auto"]} />
         <ChartTooltip />
-        <Line type="monotone" dataKey="e1rm" name="Best estimated 1RM (kg)" stroke="#0f766e" strokeWidth={2} dot={{ r: 3, fill: "#0f766e" }} />
+        <Line type="monotone" dataKey="e1rm" name="Best estimated 1RM (kg)" stroke={HIGHLIGHT} strokeWidth={2.5} dot={{ r: 3, fill: HIGHLIGHT, stroke: LINE, strokeWidth: 1.5 }} />
       </LineChart>
     </ResponsiveContainer>
   );
@@ -182,11 +188,11 @@ export function SleepChart({ points }: { points: { date: string; hours: number }
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
-        <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: "#e7e5e4" }} minTickGap={16} />
+        <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
+        <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={16} />
         <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} domain={[0, 12]} />
         <ChartTooltip />
-        <Bar dataKey="hours" name="Hours" fill="#0f766e" radius={[4, 4, 0, 0]} maxBarSize={22} />
+        <Bar dataKey="hours" name="Hours" fill={HIGHLIGHT} radius={[4, 4, 0, 0]} maxBarSize={22} />
       </BarChart>
     </ResponsiveContainer>
   );

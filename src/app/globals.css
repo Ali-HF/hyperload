@@ -3,6 +3,33 @@
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Accent ramp — pastel butter yellow through warm black.
+     Every `teal-*` class in the app now renders in the yellow/black scheme. */
+  --color-teal-50: #fbf4d9;
+  --color-teal-100: #f6eab8;
+  --color-teal-200: #f0de90;
+  --color-teal-300: #e8ce63;
+  --color-teal-400: #dfbc3d;
+  --color-teal-500: #d0a62e;
+  --color-teal-600: #e2c53f; /* vivid butter — progress fills, highlights */
+  --color-teal-700: #191609; /* warm black — primary buttons, links, bubbles */
+  --color-teal-800: #2e2a17; /* hover of black */
+  --color-teal-900: #121006; /* pressed black */
+  --color-teal-950: #0b0a04;
+
+  /* Neutrals — warm sand instead of cold stone. */
+  --color-stone-50: #fdf9ec; /* cream page background */
+  --color-stone-100: #f4edd6;
+  --color-stone-200: #e7dec0;
+  --color-stone-300: #d5c9a3;
+  --color-stone-400: #b3a67e;
+  --color-stone-500: #8d8060;
+  --color-stone-600: #665c41;
+  --color-stone-700: #4e452e;
+  --color-stone-800: #37301e;
+  --color-stone-900: #211c10; /* near-black warm */
+  --color-stone-950: #120f06;
 }
 
 html {
@@ -13,6 +40,8 @@ html {
 
 body {
   @apply bg-stone-50 text-stone-900 antialiased;
+  background-image: radial-gradient(rgba(33, 28, 16, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   overscroll-behavior-y: none;
 }
@@ -30,16 +59,16 @@ label {
 /* Native-style tap highlight (no glow). */
 button,
 a {
-  -webkit-tap-highlight-color: rgba(15, 118, 110, 0.12);
+  -webkit-tap-highlight-color: rgba(223, 188, 61, 0.25);
 }
 
 ::selection {
-  @apply bg-teal-600/20 text-teal-950;
+  @apply bg-teal-600/45 text-stone-950;
 }
 
-/* Subtle, quiet focus rings — no glow. */
+/* Quiet, high-contrast focus rings — no glow. */
 :focus-visible {
-  @apply outline-2 outline-offset-2 outline-teal-600;
+  @apply outline-2 outline-offset-2 outline-stone-900;
 }
 
 /* Thin, unobtrusive scrollbars. */
@@ -58,13 +87,126 @@ a {
   background: transparent;
 }
 
-/* Range inputs (sliders) — flat, minimal. */
+/* Range inputs (sliders) — flat, minimal, butter accent. */
 input[type="range"] {
   @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-stone-200 accent-teal-600;
 }
 input[type="range"]::-webkit-slider-thumb {
-  @apply size-4 appearance-none rounded-full border border-stone-300 bg-white shadow-sm;
+  @apply size-4 appearance-none rounded-full border-2 border-stone-900 bg-teal-400 shadow-[2px_2px_0_rgba(18,16,6,0.9)];
 }
 input[type="range"]::-moz-range-thumb {
-  @apply size-4 rounded-full border border-stone-300 bg-white shadow-sm;
+  @apply size-4 rounded-full border-2 border-stone-900 bg-teal-400 shadow-[2px_2px_0_rgba(18,16,6,0.9)];
+}
+
+/* ------------------------------------------------------------------ */
+/* 3D design system                                                    */
+/* ------------------------------------------------------------------ */
+
+/* Hard-edged "game" buttons: a solid bottom edge that presses down. */
+.press-3d {
+  box-shadow: 0 4px 0 0 var(--press-color, rgba(18, 16, 6, 0.95));
+  transition:
+    transform 60ms ease,
+    box-shadow 60ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.press-3d:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 0 var(--press-color, rgba(18, 16, 6, 0.95));
+}
+.press-3d:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 0 var(--press-color, rgba(18, 16, 6, 0.95));
+}
+
+/* Offset-shadow cards — the playful 3D sticker look. */
+.card-3d {
+  border: 1.5px solid rgba(33, 28, 16, 0.9);
+  box-shadow: 4px 4px 0 rgba(33, 28, 16, 0.14);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+.card-3d:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 rgba(33, 28, 16, 0.18);
+}
+
+/* Strong 3D tile for stat blocks / hero elements. */
+.card-3d-strong {
+  border: 2px solid #211c10;
+  box-shadow: 5px 5px 0 rgba(18, 16, 6, 0.9);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.card-3d-strong:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 rgba(18, 16, 6, 0.9);
+}
+
+/* 3D tile logo mark (butter gradient + black edge + offset shadow). */
+.logo-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.625rem;
+  background: linear-gradient(145deg, #fbf3d0 0%, #f0de90 55%, #dfbc3d 100%);
+  border: 2px solid #211c10;
+  box-shadow:
+    3px 3px 0 #211c10,
+    0 0 0 0 rgba(18, 16, 6, 0);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+.logo-3d:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #211c10;
+}
+
+/* Subtle dot texture for hero sections. */
+.bg-dots {
+  background-image: radial-gradient(rgba(33, 28, 16, 0.1) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Gentle float loops for 3D decor. */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes float-y-sm {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(-4deg);
+  }
+}
+.animate-float-y {
+  animation: float-y 6s ease-in-out infinite;
+}
+.animate-float-y-sm {
+  animation: float-y-sm 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-y,
+  .animate-float-y-sm {
+    animation: none;
+  }
+  .card-3d,
+  .card-3d-strong,
+  .logo-3d {
+    transition: none;
+  }
 }

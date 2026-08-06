@@ -23,11 +23,11 @@ export function Button({
 }) {
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-teal-700 text-white hover:bg-teal-800 active:bg-teal-900 border border-transparent",
+      "bg-teal-700 text-white hover:bg-teal-800 active:bg-teal-900 [--press-color:rgba(11,10,4,0.95)]",
     secondary:
-      "bg-white text-stone-800 border border-stone-300 hover:bg-stone-50 active:bg-stone-100",
+      "bg-white text-stone-800 border border-stone-300 hover:bg-stone-50 [--press-color:rgba(215,201,163,0.9)]",
     ghost: "bg-transparent text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-transparent",
-    danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
+    danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50 [--press-color:rgba(254,226,226,0.9)]",
   };
   const sizes = {
     sm: "h-8 px-3 text-xs",
@@ -37,8 +37,9 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors",
+        "inline-flex items-center justify-center gap-2 rounded-lg font-medium",
         "disabled:cursor-not-allowed disabled:opacity-50",
+        variant !== "ghost" && "press-3d",
         variants[variant],
         sizes[size],
         className,
@@ -70,9 +71,9 @@ export function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("rounded-xl border border-stone-200 bg-white shadow-sm", className)}>
+    <section className={cn("card-3d rounded-xl bg-white", className)}>
       {(title || action) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-100 px-5 py-4">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200/70 px-5 py-4">
           <div>
             {title && <h2 className="text-sm font-semibold tracking-tight text-stone-900">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-xs text-stone-500">{subtitle}</p>}
@@ -115,7 +116,7 @@ export function Field({
 }
 
 const inputClass =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-teal-600 focus:outline-none disabled:bg-stone-50 disabled:text-stone-500";
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none disabled:bg-stone-50 disabled:text-stone-500";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(inputClass, className)} {...props} />;
@@ -189,7 +190,7 @@ export function Slider({
   );
 }
 
-// --- Stat ------------------------------------------------------------
+// --- Stat (3D tile with subtle mouse tilt) ----------------------------
 
 export function Stat({
   label,
@@ -202,10 +203,52 @@ export function Stat({
   sub?: React.ReactNode;
   className?: string;
 }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = React.useState({ x: 0, y: 0 });
+  const reduceMotion = React.useRef(false);
+  const pending = React.useRef<{ x: number; y: number } | null>(null);
+  const rafRef = React.useRef<number | null>(null);
+
+  // Respect prefers-reduced-motion (inline styles bypass the CSS guard).
+  React.useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia) {
+      reduceMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    return () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  function onMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (reduceMotion.current) return;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    pending.current = {
+      x: ((e.clientX - r.left) / r.width - 0.5) * 9,
+      y: ((e.clientY - r.top) / r.height - 0.5) * -7,
+    };
+    if (rafRef.current != null) return; // at most one update per frame
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const p = pending.current;
+      if (p) setTilt({ x: p.y, y: p.x });
+    });
+  }
+
   return (
-    <div className={cn("rounded-xl border border-stone-200 bg-white px-4 py-3.5 shadow-sm", className)}>
-      <p className="text-xs font-medium text-stone-500">{label}</p>
-      <p className="mt-1 text-xl font-semibold tracking-tight text-stone-900 tabular-nums">{value}</p>
+    <div
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={() => setTilt({ x: 0, y: 0 })}
+      style={{
+        transform: `perspective(600px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+        transition: "transform 100ms ease-out",
+      }}
+      className={cn("card-3d-strong rounded-xl bg-white px-4 py-3.5", className)}
+    >
+      <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{label}</p>
+      <p className="mt-1 text-xl font-bold tracking-tight text-stone-900 tabular-nums">{value}</p>
       {sub && <p className="mt-0.5 text-xs text-stone-400">{sub}</p>}
     </div>
   );
@@ -223,11 +266,11 @@ export function Badge({
   className?: string;
 }) {
   const tones = {
-    neutral: "bg-stone-100 text-stone-700",
-    teal: "bg-teal-50 text-teal-700",
-    amber: "bg-amber-50 text-amber-700",
-    red: "bg-red-50 text-red-700",
-    blue: "bg-sky-50 text-sky-700",
+    neutral: "bg-stone-100 text-stone-700 border border-stone-200",
+    teal: "bg-teal-50 text-teal-800 border border-teal-200",
+    amber: "bg-amber-50 text-amber-700 border border-amber-200",
+    red: "bg-red-50 text-red-700 border border-red-200",
+    blue: "bg-sky-50 text-sky-700 border border-sky-200",
   };
   return (
     <span
@@ -256,7 +299,7 @@ export function SectionHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-stone-900">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-stone-500">{description}</p>}
       </div>
       {children}
@@ -276,7 +319,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-stone-300 px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-stone-300 bg-stone-50/60 px-6 py-10 text-center">
       {icon && <div className="text-stone-400">{icon}</div>}
       <p className="text-sm font-medium text-stone-700">{title}</p>
       {body && <p className="max-w-sm text-xs leading-5 text-stone-500">{body}</p>}
@@ -296,7 +339,7 @@ export function Alert({
 }) {
   const tones = {
     neutral: "border-stone-200 bg-stone-50 text-stone-700",
-    teal: "border-teal-200 bg-teal-50 text-teal-800",
+    teal: "border-teal-300 bg-teal-50 text-teal-900",
     amber: "border-amber-200 bg-amber-50 text-amber-800",
     red: "border-red-200 bg-red-50 text-red-800",
   };

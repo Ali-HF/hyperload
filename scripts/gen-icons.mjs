@@ -1,6 +1,6 @@
 // Zero-dependency PWA icon generator.
-// Draws the Hyperload mark — teal rounded square + white "H" — at the
-// requested sizes and writes real PNGs (manual chunk encoding + zlib).
+// Draws the Hyperload mark — butter-yellow rounded tile + black "H" — at
+// the requested sizes and writes real PNGs (manual chunk encoding + zlib).
 import { deflateSync } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -54,8 +54,11 @@ function encodePng(size, rgba) {
   ]);
 }
 
-const TEAL = [15, 118, 110]; // #0f766e
-const WHITE = [255, 255, 255];
+// Butter gradient (top → bottom) + black "H" — matches the logo-3d tile.
+const TOP = [251, 243, 208]; // #fbf3d0
+const BOTTOM = [223, 188, 61]; // #dfbc3d
+const EDGE = [168, 133, 30]; // #a8851e
+const BLACK = [33, 28, 16]; // #211c10
 
 // --- Drawing ----------------------------------------------------------
 function drawIcon(size, { maskable = false } = {}) {
@@ -63,7 +66,8 @@ function drawIcon(size, { maskable = false } = {}) {
   const inset = maskable ? Math.round(size * 0.1) : 0; // maskable safe zone
   const radius = Math.round(size * 0.22);
 
-  // Rounded-square background
+  // Rounded-square background — vertical butter gradient with a darker
+  // bottom band for the 3D tile edge.
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       let alpha = 255;
@@ -73,15 +77,29 @@ function drawIcon(size, { maskable = false } = {}) {
       if (dx * dx + dy * dy > radius * radius) alpha = 0;
       // subtle 1px anti-alias on the edge
       else if (dx * dx + dy * dy > (radius - 1.5) * (radius - 1.5)) alpha = 90;
+
+      // vertical butter gradient; the last 18% eases to a darker edge tone
+      // for the 3D tile depth
+      const t = y / size;
+      let r = TOP[0] + (BOTTOM[0] - TOP[0]) * t;
+      let g = TOP[1] + (BOTTOM[1] - TOP[1]) * t;
+      let b = TOP[2] + (BOTTOM[2] - TOP[2]) * t;
+      if (t > 0.82) {
+        const e = (t - 0.82) / 0.18;
+        r += (EDGE[0] - r) * e;
+        g += (EDGE[1] - g) * e;
+        b += (EDGE[2] - b) * e;
+      }
+
       const i = (y * size + x) * 4;
-      px[i] = TEAL[0];
-      px[i + 1] = TEAL[1];
-      px[i + 2] = TEAL[2];
+      px[i] = Math.round(r);
+      px[i + 1] = Math.round(g);
+      px[i + 2] = Math.round(b);
       px[i + 3] = alpha;
     }
   }
 
-  // White "H" — three bars
+  // Black "H" — three bars
   const u = size / 512; // design units
   const barW = Math.round(76 * u);
   const barTop = Math.round(112 * u) + inset;
@@ -95,9 +113,9 @@ function drawIcon(size, { maskable = false } = {}) {
     for (let yy = Math.max(0, y); yy < Math.min(size, y + h); yy++) {
       for (let xx = Math.max(0, x); xx < Math.min(size, x + w); xx++) {
         const i = (yy * size + xx) * 4;
-        px[i] = WHITE[0];
-        px[i + 1] = WHITE[1];
-        px[i + 2] = WHITE[2];
+        px[i] = BLACK[0];
+        px[i + 1] = BLACK[1];
+        px[i + 2] = BLACK[2];
         px[i + 3] = 255;
       }
     }
