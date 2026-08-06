@@ -23,11 +23,11 @@ export function Button({
 }) {
   const variants: Record<ButtonVariant, string> = {
     primary:
-      "bg-teal-700 text-white hover:bg-teal-800 active:bg-teal-900 [--press-color:rgba(11,10,4,0.95)]",
+      "bg-teal-700 text-white hover:bg-teal-800 active:bg-teal-900 [--press-color:rgba(11,10,4,0.55)]",
     secondary:
-      "bg-white text-stone-800 border border-stone-300 hover:bg-stone-50 [--press-color:rgba(215,201,163,0.9)]",
+      "bg-white text-stone-800 border border-stone-300 hover:bg-stone-50 [--press-color:rgba(215,201,163,0.6)]",
     ghost: "bg-transparent text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-transparent",
-    danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50 [--press-color:rgba(254,226,226,0.9)]",
+    danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50 [--press-color:rgba(254,226,226,0.6)]",
   };
   const sizes = {
     sm: "h-8 px-3 text-xs",

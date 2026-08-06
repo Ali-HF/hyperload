@@ -155,7 +155,7 @@ export function AppShell({
                 <Icon
                   className={cn(
                     "size-5 rounded-md transition-colors",
-                    active && "bg-stone-900 p-1 text-teal-400 shadow-[2px_2px_0_rgba(18,16,6,0.4)]",
+                    active && "bg-stone-900 p-1 text-teal-400 shadow-[1px_1px_0_rgba(18,16,6,0.3)]",
                   )}
                 />
                 {item.label}

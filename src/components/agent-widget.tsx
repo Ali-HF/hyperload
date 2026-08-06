@@ -355,7 +355,7 @@ export function AgentWidget() {
         aria-label={open ? "Close AI coach" : "Open AI coach"}
         aria-expanded={open}
         className={cn(
-          "press-3d fixed z-50 flex size-12 items-center justify-center rounded-full bg-stone-900 text-teal-400 transition-all hover:bg-stone-800 [--press-color:rgba(208,166,46,0.95)]",
+          "press-3d fixed z-50 flex size-12 items-center justify-center rounded-full bg-stone-900 text-teal-400 transition-all hover:bg-stone-800 [--press-color:rgba(208,166,46,0.55)]",
           "bottom-24 right-4 lg:bottom-6 lg:right-6",
           open && "rotate-0",
         )}
@@ -377,7 +377,7 @@ export function AgentWidget() {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-lg border-2 border-stone-900 bg-gradient-to-br from-teal-100 to-teal-300 text-stone-900 shadow-[2px_2px_0_rgba(18,16,6,0.6)]">
+              <span className="flex size-8 items-center justify-center rounded-lg border-2 border-stone-900 bg-gradient-to-br from-teal-100 to-teal-300 text-stone-900 shadow-[1px_1px_0_rgba(18,16,6,0.4)]">
                 <Sparkles className="size-4" />
               </span>
               <div>
@@ -558,7 +558,7 @@ export function AgentWidget() {
                 onClick={() => void send(input)}
                 disabled={busy || !input.trim()}
                 aria-label="Send"
-                className="press-3d flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white transition-colors hover:bg-teal-800 disabled:opacity-40 [--press-color:rgba(11,10,4,0.95)]"
+                className="press-3d flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white transition-colors hover:bg-teal-800 disabled:opacity-40 [--press-color:rgba(11,10,4,0.55)]"
               >
                 <Send className="size-4" />
               </button>

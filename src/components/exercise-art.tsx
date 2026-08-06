@@ -18,8 +18,8 @@ export type ExerciseArtType =
 const PLATE = "bg-[radial-gradient(circle_at_32%_30%,#fbf3d0,#e8ce63_55%,#c89b26)]";
 const PLATE_DEEP = "bg-[radial-gradient(circle_at_32%_30%,#d0a62e,#a37d1c_60%,#7a5c12)]";
 const BAR = "bg-gradient-to-b from-stone-100 via-stone-300 to-stone-400";
-const SHADOW = "shadow-[2px_2px_0_rgba(18,16,6,0.85)] dark:shadow-[2px_2px_0_rgba(226,197,63,0.3)]";
-const SHADOW_SM = "shadow-[1px_2px_0_rgba(18,16,6,0.7)] dark:shadow-[1px_2px_0_rgba(226,197,63,0.25)]";
+const SHADOW = "shadow-[1px_1px_0_rgba(18,16,6,0.45)] dark:shadow-[1px_1px_0_rgba(226,197,63,0.2)]";
+const SHADOW_SM = "shadow-[1px_1px_0_rgba(18,16,6,0.35)] dark:shadow-[1px_1px_0_rgba(226,197,63,0.16)]";
 
 /** Map an exercise name to the equipment art that best represents it. */
 export function exerciseArtType(name: string): ExerciseArtType {
@@ -151,7 +151,7 @@ function CableArt() {
   return (
     <div className="relative size-10" aria-hidden>
       {/* weight column */}
-      <div className="absolute right-[2px] top-1/2 h-9 w-[7px] -translate-y-1/2 rounded-md border-2 border-stone-900 bg-gradient-to-b from-stone-200 to-stone-500 shadow-[2px_2px_0_rgba(18,16,6,0.7)] dark:shadow-[2px_2px_0_rgba(226,197,63,0.25)]" />
+      <div className="absolute right-[2px] top-1/2 h-9 w-[7px] -translate-y-1/2 rounded-md border-2 border-stone-900 bg-gradient-to-b from-stone-200 to-stone-500 shadow-[1px_1px_0_rgba(18,16,6,0.4)] dark:shadow-[1px_1px_0_rgba(226,197,63,0.18)]" />
       {/* pulley */}
       <span className="absolute right-[1px] top-[5px] size-[10px] rounded-full border-2 border-stone-900 bg-stone-300" />
       {/* handle */}
@@ -163,7 +163,7 @@ function CableArt() {
         )}
       />
       {/* cable line */}
-      <div className="absolute left-[9px] top-[7px] h-[3px] w-[19px] origin-left rotate-[26deg] rounded-full bg-stone-500 shadow-[1px_1px_0_rgba(18,16,6,0.6)]" />
+      <div className="absolute left-[9px] top-[7px] h-[3px] w-[19px] origin-left rotate-[26deg] rounded-full bg-stone-500 shadow-[1px_1px_0_rgba(18,16,6,0.35)]" />
     </div>
   );
 }
@@ -180,7 +180,7 @@ function BodyweightArt() {
         )}
       />
       {/* torso/body — plank angled down to the feet */}
-      <div className="absolute left-[3px] top-[25px] h-[7px] w-[26px] origin-left rotate-[18deg] rounded-full border-2 border-stone-900 bg-gradient-to-b from-stone-100 to-stone-400 shadow-[2px_2px_0_rgba(18,16,6,0.7)] dark:shadow-[2px_2px_0_rgba(226,197,63,0.25)]" />
+      <div className="absolute left-[3px] top-[25px] h-[7px] w-[26px] origin-left rotate-[18deg] rounded-full border-2 border-stone-900 bg-gradient-to-b from-stone-100 to-stone-400 shadow-[1px_1px_0_rgba(18,16,6,0.4)] dark:shadow-[1px_1px_0_rgba(226,197,63,0.18)]" />
       {/* feet */}
       <span className="absolute right-[3px] bottom-[6px] size-[7px] rounded-full border-2 border-stone-900 bg-gradient-to-b from-stone-300 to-stone-500" />
     </div>

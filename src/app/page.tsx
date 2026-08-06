@@ -45,7 +45,7 @@ export default function LandingPage() {
           </Link>
           <Link
             href="/register"
-            className="press-3d inline-flex h-9 items-center rounded-lg bg-stone-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-stone-800 [--press-color:rgba(11,10,4,0.95)]"
+            className="press-3d inline-flex h-9 items-center rounded-lg bg-stone-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-stone-800 [--press-color:rgba(11,10,4,0.55)]"
           >
             Get started
           </Link>
@@ -57,7 +57,7 @@ export default function LandingPage() {
 
         <section className="relative grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="text-center lg:text-left">
-            <p className="mx-auto mb-6 inline-flex items-center gap-1.5 rounded-full border-2 border-stone-900 bg-teal-100 px-3.5 py-1.5 text-xs font-semibold text-stone-900 shadow-[2px_2px_0_rgba(18,16,6,0.35)] lg:mx-0">
+            <p className="mx-auto mb-6 inline-flex items-center gap-1.5 rounded-full border-2 border-stone-900 bg-teal-100 px-3.5 py-1.5 text-xs font-semibold text-stone-900 shadow-[1px_1px_0_rgba(18,16,6,0.22)] lg:mx-0">
               <Activity className="size-3.5 text-stone-900" />
               Your training data, analysed
             </p>
@@ -72,13 +72,13 @@ export default function LandingPage() {
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
               <Link
                 href="/register"
-                className="press-3d inline-flex h-12 w-full max-w-xs items-center justify-center rounded-xl bg-stone-900 px-6 text-sm font-bold text-white transition-colors hover:bg-stone-800 sm:w-auto"
+                className="press-3d inline-flex h-12 w-full max-w-xs items-center justify-center rounded-xl bg-stone-900 px-6 text-sm font-bold text-white transition-colors hover:bg-stone-800 sm:w-auto [--press-color:rgba(11,10,4,0.55)]"
               >
                 Create your free account
               </Link>
               <Link
                 href="/login"
-                className="press-3d inline-flex h-12 w-full max-w-xs items-center justify-center rounded-xl border-2 border-stone-900 bg-white px-6 text-sm font-bold text-stone-900 transition-colors hover:bg-teal-50 sm:w-auto [--press-color:rgba(18,16,6,0.85)]"
+                className="press-3d inline-flex h-12 w-full max-w-xs items-center justify-center rounded-xl border-2 border-stone-900 bg-white px-6 text-sm font-bold text-stone-900 transition-colors hover:bg-teal-50 sm:w-auto [--press-color:rgba(18,16,6,0.45)]"
               >
                 Sign in
               </Link>
@@ -89,9 +89,9 @@ export default function LandingPage() {
             <div className="w-64 lg:w-80">
               <Athlete3D />
             </div>
-            <span className="absolute right-10 top-2 size-6 rotate-12 rounded-md border-2 border-stone-900 bg-teal-300 shadow-[3px_3px_0_rgba(18,16,6,0.5)] animate-float-y-sm" />
-            <span className="absolute bottom-10 left-6 size-4 rounded-full border-2 border-stone-900 bg-stone-900/85 shadow-[2px_2px_0_rgba(18,16,6,0.4)] animate-float-y" />
-            <span className="absolute bottom-2 right-4 size-5 rotate-45 rounded-md border-2 border-stone-900/70 bg-teal-100/80 shadow-[2px_2px_0_rgba(18,16,6,0.4)] animate-float-y-sm" />
+            <span className="absolute right-10 top-2 size-6 rotate-12 rounded-md border-2 border-stone-900 bg-teal-300 shadow-[2px_2px_0_rgba(18,16,6,0.3)] animate-float-y-sm" />
+            <span className="absolute bottom-10 left-6 size-4 rounded-full border-2 border-stone-900 bg-stone-900/85 shadow-[1px_1px_0_rgba(18,16,6,0.25)] animate-float-y" />
+            <span className="absolute bottom-2 right-4 size-5 rotate-45 rounded-md border-2 border-stone-900/70 bg-teal-100/80 shadow-[1px_1px_0_rgba(18,16,6,0.25)] animate-float-y-sm" />
           </div>
         </section>
 
@@ -103,7 +103,7 @@ export default function LandingPage() {
                 key={f.title}
                 className="card-3d group rounded-xl bg-white p-6"
               >
-                <div className="mb-3 flex size-11 items-center justify-center rounded-lg border-2 border-stone-900 bg-gradient-to-br from-teal-100 to-teal-300 text-stone-900 shadow-[3px_3px_0_rgba(18,16,6,0.5)] transition-transform duration-150 group-hover:-translate-y-0.5">
+                <div className="mb-3 flex size-11 items-center justify-center rounded-lg border-2 border-stone-900 bg-gradient-to-br from-teal-100 to-teal-300 text-stone-900 shadow-[2px_2px_0_rgba(18,16,6,0.28)] transition-transform duration-150 group-hover:-translate-y-0.5">
                   <Icon className="size-5" />
                 </div>
                 <h2 className="text-base font-bold tracking-tight text-stone-900">{f.title}</h2>

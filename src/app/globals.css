@@ -172,21 +172,21 @@
 
   /* 3D language — butter edges/shadows instead of black on dark. */
   .press-3d {
-    --press-color: rgba(226, 197, 63, 0.55);
+    --press-color: rgba(226, 197, 63, 0.4);
   }
   .card-3d {
-    border-color: rgba(226, 197, 63, 0.4);
-    box-shadow: 4px 4px 0 rgba(226, 197, 63, 0.16);
+    border-color: rgba(226, 197, 63, 0.3);
+    box-shadow: 2px 2px 0 rgba(226, 197, 63, 0.12);
   }
   .card-3d:hover {
-    box-shadow: 6px 6px 0 rgba(226, 197, 63, 0.22);
+    box-shadow: 3px 3px 0 rgba(226, 197, 63, 0.24);
   }
   .card-3d-strong {
-    border: 2px solid rgba(226, 197, 63, 0.7);
-    box-shadow: 5px 5px 0 rgba(226, 197, 63, 0.28);
+    border: 2px solid rgba(226, 197, 63, 0.5);
+    box-shadow: 3px 3px 0 rgba(226, 197, 63, 0.2);
   }
   .card-3d-strong:hover {
-    box-shadow: 7px 7px 0 rgba(226, 197, 63, 0.35);
+    box-shadow: 4px 4px 0 rgba(226, 197, 63, 0.26);
   }
 
   /* Butter dot textures on dark. */
@@ -201,18 +201,18 @@
   input[type="range"]::-webkit-slider-thumb {
     border-color: #e2c53f;
     background-color: #1d1910;
-    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
   }
   input[type="range"]::-moz-range-thumb {
     border-color: #e2c53f;
     background-color: #1d1910;
-    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
   }
 
   /* Landing "adapts" highlight. */
   .highlight-3d {
     background: rgba(226, 197, 63, 0.2);
-    box-shadow: 4px 4px 0 rgba(226, 197, 63, 0.4);
+    box-shadow: 2px 2px 0 rgba(226, 197, 63, 0.3);
   }
 }
 
@@ -277,10 +277,10 @@ input[type="range"] {
   @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-stone-200 accent-teal-600;
 }
 input[type="range"]::-webkit-slider-thumb {
-  @apply size-4 appearance-none rounded-full border-2 border-stone-900 bg-teal-400 shadow-[2px_2px_0_rgba(18,16,6,0.9)];
+  @apply size-4 appearance-none rounded-full border-2 border-stone-900 bg-teal-400 shadow-[1px_1px_0_rgba(18,16,6,0.4)];
 }
 input[type="range"]::-moz-range-thumb {
-  @apply size-4 rounded-full border-2 border-stone-900 bg-teal-400 shadow-[2px_2px_0_rgba(18,16,6,0.9)];
+  @apply size-4 rounded-full border-2 border-stone-900 bg-teal-400 shadow-[1px_1px_0_rgba(18,16,6,0.4)];
 }
 
 /* ------------------------------------------------------------------ */
@@ -289,7 +289,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* Hard-edged "game" buttons: a solid bottom edge that presses down. */
 .press-3d {
-  box-shadow: 0 4px 0 0 var(--press-color, rgba(18, 16, 6, 0.95));
+  box-shadow: 0 2px 0 0 var(--press-color, rgba(18, 16, 6, 0.55));
   transition:
     transform 60ms ease,
     box-shadow 60ms ease,
@@ -298,17 +298,17 @@ input[type="range"]::-moz-range-thumb {
 }
 .press-3d:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 5px 0 0 var(--press-color, rgba(18, 16, 6, 0.95));
+  box-shadow: 0 3px 0 0 var(--press-color, rgba(18, 16, 6, 0.55));
 }
 .press-3d:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 0 var(--press-color, rgba(18, 16, 6, 0.95));
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 0 var(--press-color, rgba(18, 16, 6, 0.55));
 }
 
 /* Offset-shadow cards — the playful 3D sticker look. */
 .card-3d {
-  border: 1.5px solid rgba(33, 28, 16, 0.9);
-  box-shadow: 4px 4px 0 rgba(33, 28, 16, 0.14);
+  border: 1.5px solid rgba(33, 28, 16, 0.7);
+  box-shadow: 2px 2px 0 rgba(33, 28, 16, 0.09);
   transition:
     transform 160ms ease,
     box-shadow 160ms ease,
@@ -316,28 +316,28 @@ input[type="range"]::-moz-range-thumb {
 }
 .card-3d:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 6px 6px 0 rgba(33, 28, 16, 0.18);
+  box-shadow: 3px 3px 0 rgba(33, 28, 16, 0.18);
 }
 
 /* Active nav pill — 3D offset shadow that stays visible in dark mode. */
 .nav-pill-3d {
-  box-shadow: 3px 3px 0 rgba(18, 16, 6, 0.35);
+  box-shadow: 2px 2px 0 rgba(18, 16, 6, 0.25);
 }
 .dark .nav-pill-3d {
-  box-shadow: 3px 3px 0 rgba(226, 197, 63, 0.3);
+  box-shadow: 2px 2px 0 rgba(226, 197, 63, 0.22);
 }
 
 /* Strong 3D tile for stat blocks / hero elements. */
 .card-3d-strong {
   border: 2px solid #211c10;
-  box-shadow: 5px 5px 0 rgba(18, 16, 6, 0.9);
+  box-shadow: 3px 3px 0 rgba(18, 16, 6, 0.35);
   transition:
     transform 160ms ease,
     box-shadow 160ms ease;
 }
 .card-3d-strong:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0 rgba(18, 16, 6, 0.9);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 rgba(18, 16, 6, 0.35);
 }
 
 /* 3D tile logo mark (butter gradient + black edge + offset shadow). */
@@ -349,7 +349,7 @@ input[type="range"]::-moz-range-thumb {
   background: linear-gradient(145deg, #fbf3d0 0%, #f0de90 55%, #dfbc3d 100%);
   border: 2px solid #211c10;
   box-shadow:
-    3px 3px 0 #211c10,
+    2px 2px 0 rgba(33, 28, 16, 0.5),
     0 0 0 0 rgba(18, 16, 6, 0);
   transition:
     transform 150ms ease,
@@ -357,7 +357,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .logo-3d:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 #211c10;
+  box-shadow: 3px 3px 0 rgba(33, 28, 16, 0.5);
 }
 
 /* Landing hero keyword highlight (3D offset shadow). */
@@ -367,7 +367,7 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 0.5rem;
   background: var(--color-teal-200);
   padding: 0 0.5rem;
-  box-shadow: 4px 4px 0 rgba(18, 16, 6, 0.9);
+  box-shadow: 2px 2px 0 rgba(18, 16, 6, 0.5);
 }
 
 /* Subtle dot texture for hero sections. */
