@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { AgentWidget } from "@/components/agent-widget";
 import { Logo3D } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Activity,
   Bot,
@@ -75,7 +76,7 @@ export function AppShell({
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "bg-stone-900 font-semibold text-white shadow-[3px_3px_0_rgba(18,16,6,0.35)]"
+                      ? "nav-pill-3d bg-stone-900 font-semibold text-white"
                       : "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
                   )}
                 >
@@ -91,13 +92,16 @@ export function AppShell({
               <p className="truncate text-sm font-medium text-stone-900">{user.name || "Athlete"}</p>
               <p className="truncate text-xs text-stone-500">{user.email}</p>
             </div>
-            <button
-              onClick={() => signOut({ callbackUrl: "/" })}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
-            >
-              <LogOut className="size-4 text-stone-400" />
-              Sign out
-            </button>
+            <div className="flex items-center gap-2 px-3">
+              <ThemeToggle />
+              <button
+                onClick={() => signOut({ callbackUrl: "/" })}
+                className="flex flex-1 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900"
+              >
+                <LogOut className="size-4 text-stone-400" />
+                Sign out
+              </button>
+            </div>
           </div>
         </div>
       </aside>
@@ -109,13 +113,16 @@ export function AppShell({
             <Logo3D size="sm" />
             <span className="text-sm font-bold tracking-tight text-stone-900">Hyperload</span>
           </Link>
-          <button
-            onClick={() => signOut({ callbackUrl: "/" })}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-100"
-          >
-            <LogOut className="size-3.5" />
-            Sign out
-          </button>
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle compact />
+            <button
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-600 hover:bg-stone-100"
+            >
+              <LogOut className="size-3.5" />
+              Sign out
+            </button>
+          </div>
         </div>
       </div>
 

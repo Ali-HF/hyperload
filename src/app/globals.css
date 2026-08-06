@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: `dark` on <html> activates the flipped theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -30,12 +33,194 @@
   --color-stone-800: #37301e;
   --color-stone-900: #211c10; /* near-black warm */
   --color-stone-950: #120f06;
+
+  /* Chart palette (overridden per-theme below). */
+  --chart-grid: #e7dec0;
+  --chart-axis: #8d8060;
+  --chart-line: #191609;
+  --chart-bar: #8d8060;
+  --chart-highlight: #e2c53f;
+  --chart-gold: #c89b26;
+  --chart-tooltip-border: #211c10;
+  --chart-tooltip-shadow: rgba(18, 16, 6, 0.18);
+  --chart-polar: #4e452e;
+  --chart-palette: #e2c53f, #191609, #d0a62e, #8d8060, #c89b26, #5f563f, #b3a67e, #dfbc3d;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dark theme                                                          */
+/* ------------------------------------------------------------------ */
+
+.dark {
+  color-scheme: dark; /* native date pickers, selects, scrollbars follow the theme */
+
+  /* Surfaces + borders flip dark; text ramp below is overridden per class. */
+  --color-stone-50: #141209; /* page background */
+  --color-stone-100: #1e1a10;
+  --color-stone-200: #292519;
+  --color-stone-300: #38331f;
+  --color-stone-400: #4c452e;
+  --color-stone-500: #a89b75; /* muted text — light enough for dark bg */
+  --color-stone-600: #b3a67e;
+  --color-stone-700: #cfc4a3;
+  --color-stone-800: #e7dec0;
+  --color-stone-900: #f4edd6; /* light text for headings (overridden for bg) */
+  --color-stone-950: #fbf9f0;
+
+  /* Teal: tint shades stay dark; strong shades become raised dark surfaces. */
+  --color-teal-50: #1f1a0d;
+  --color-teal-100: #2a2312;
+  --color-teal-200: #372d15;
+  --color-teal-300: #473a18;
+  --color-teal-400: #b8942a;
+  --color-teal-500: #d0a62e;
+  --color-teal-600: #e2c53f; /* vivid butter — progress fills pop on dark */
+  --color-teal-700: #2c2815; /* raised surface — buttons, bubbles, chips */
+  --color-teal-800: #37321a; /* button hover */
+  --color-teal-900: #191608; /* pressed */
+  --color-teal-950: #0b0a04;
+
+  /* Status tones — dark-tinted so alerts/badges don't glow. */
+  --color-amber-50: #2a1e0a;
+  --color-amber-100: #3a2a0e;
+  --color-amber-200: #4c3712;
+  --color-amber-700: #e8c05c;
+  --color-amber-800: #f0d489;
+  --color-amber-900: #f6e2a8;
+  --color-red-50: #2a1010;
+  --color-red-100: #3a1515;
+  --color-red-200: #4c1a1a;
+  --color-red-600: #f2a0a0;
+  --color-red-700: #f5b5b5;
+  --color-red-800: #f8c9c9;
+  --color-red-900: #fbdcdc;
+  --color-sky-50: #0e1c2a;
+  --color-sky-200: #173047;
+  --color-sky-700: #7db8e0;
+
+  /* Chart palette — butter + cream lines on dark. */
+  --chart-grid: #292519;
+  --chart-axis: #a89b75;
+  --chart-line: #e7dec0;
+  --chart-bar: #b3a67e;
+  --chart-highlight: #e2c53f;
+  --chart-gold: #c8a22e;
+  --chart-tooltip-border: #e2c53f;
+  --chart-tooltip-shadow: rgba(0, 0, 0, 0.45);
+  --chart-polar: #cfc4a3;
+  --chart-palette: #e2c53f, #f6eab8, #c8a22e, #8d8060, #dfbc3d, #b3a67e, #a89b75, #f0de90;
+
+  /* Every white surface becomes a dark card. */
+  .bg-white {
+    background-color: #1d1910;
+  }
+  .bg-white\/90 {
+    background-color: rgba(29, 25, 16, 0.92);
+  }
+
+  /* Text roles that must flip light (they sit on dark cards/tints). */
+  .text-stone-400 {
+    color: #8d8060;
+  }
+  .text-stone-500 {
+    color: #a89b75;
+  }
+  .text-stone-600 {
+    color: #b3a67e;
+  }
+  .text-stone-700 {
+    color: #cfc4a3;
+  }
+  .text-stone-800 {
+    color: #e7dec0;
+  }
+  .text-stone-900 {
+    color: #f4edd6;
+  }
+  .text-stone-950 {
+    color: #fbf9f0;
+  }
+  .text-teal-100 {
+    color: #f6eab8;
+  }
+  .text-teal-400 {
+    color: #e2c53f;
+  }
+  .text-teal-700 {
+    color: #e8cf6a;
+  }
+  .text-teal-800 {
+    color: #f0de90;
+  }
+  .text-teal-900 {
+    color: #f6eab8;
+  }
+
+  /* Dark surfaces that must STAY dark (active nav, CTAs, FAB, tiles). */
+  .bg-stone-900 {
+    background-color: #2c2815;
+  }
+  .bg-stone-800 {
+    background-color: #37321a;
+  }
+  .hover\:bg-stone-800:hover {
+    background-color: #37321a;
+  }
+  .placeholder\:text-stone-400::placeholder {
+    color: #8d8060;
+  }
+
+  /* 3D language — butter edges/shadows instead of black on dark. */
+  .press-3d {
+    --press-color: rgba(226, 197, 63, 0.55);
+  }
+  .card-3d {
+    border-color: rgba(226, 197, 63, 0.4);
+    box-shadow: 4px 4px 0 rgba(226, 197, 63, 0.16);
+  }
+  .card-3d:hover {
+    box-shadow: 6px 6px 0 rgba(226, 197, 63, 0.22);
+  }
+  .card-3d-strong {
+    border: 2px solid rgba(226, 197, 63, 0.7);
+    box-shadow: 5px 5px 0 rgba(226, 197, 63, 0.28);
+  }
+  .card-3d-strong:hover {
+    box-shadow: 7px 7px 0 rgba(226, 197, 63, 0.35);
+  }
+
+  /* Butter dot textures on dark. */
+  body {
+    background-image: radial-gradient(rgba(226, 197, 63, 0.09) 1px, transparent 1px);
+  }
+  .bg-dots {
+    background-image: radial-gradient(rgba(226, 197, 63, 0.14) 1px, transparent 1px);
+  }
+
+  /* Slider thumbs — dark disc with a butter ring. */
+  input[type="range"]::-webkit-slider-thumb {
+    border-color: #e2c53f;
+    background-color: #1d1910;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+  }
+  input[type="range"]::-moz-range-thumb {
+    border-color: #e2c53f;
+    background-color: #1d1910;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65);
+  }
+
+  /* Landing "adapts" highlight. */
+  .highlight-3d {
+    background: rgba(226, 197, 63, 0.2);
+    box-shadow: 4px 4px 0 rgba(226, 197, 63, 0.4);
+  }
 }
 
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  color-scheme: light;
 }
 
 body {
@@ -134,6 +319,14 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 6px 6px 0 rgba(33, 28, 16, 0.18);
 }
 
+/* Active nav pill — 3D offset shadow that stays visible in dark mode. */
+.nav-pill-3d {
+  box-shadow: 3px 3px 0 rgba(18, 16, 6, 0.35);
+}
+.dark .nav-pill-3d {
+  box-shadow: 3px 3px 0 rgba(226, 197, 63, 0.3);
+}
+
 /* Strong 3D tile for stat blocks / hero elements. */
 .card-3d-strong {
   border: 2px solid #211c10;
@@ -165,6 +358,16 @@ input[type="range"]::-moz-range-thumb {
 .logo-3d:hover {
   transform: translate(-1px, -1px);
   box-shadow: 5px 5px 0 #211c10;
+}
+
+/* Landing hero keyword highlight (3D offset shadow). */
+.highlight-3d {
+  position: relative;
+  display: inline-block;
+  border-radius: 0.5rem;
+  background: var(--color-teal-200);
+  padding: 0 0.5rem;
+  box-shadow: 4px 4px 0 rgba(18, 16, 6, 0.9);
 }
 
 /* Subtle dot texture for hero sections. */

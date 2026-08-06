@@ -31,7 +31,7 @@ export function Dumbbell3D({ className }: { className?: string }) {
       {/* Ground shadow */}
       <div className="absolute bottom-1 left-1/2 h-3 w-44 -translate-x-1/2 rounded-full bg-stone-900/20 blur-sm" />
 
-      {/* Bar */}
+      {/* Bar — stays light metallic in both themes so it reads on dark */}
       <div className="absolute left-1/2 top-1/2 h-4 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-stone-900 bg-gradient-to-b from-stone-100 via-stone-300 to-stone-400" />
 
       {/* Left plates (back to front for depth) */}
@@ -83,21 +83,21 @@ export function Decor({
   const shapes = [
     <span
       key="a"
-      className="absolute left-[6%] top-[12%] size-8 rounded-lg bg-teal-300/60 animate-float-y-sm"
+      className="absolute left-[6%] top-[12%] size-8 rounded-lg bg-teal-300/60 dark:bg-teal-500/25 animate-float-y-sm"
     />,
     <span
       key="b"
-      className="absolute right-[8%] top-[8%] size-5 rounded-full bg-teal-200/70 animate-float-y"
+      className="absolute right-[8%] top-[8%] size-5 rounded-full bg-teal-200/70 dark:bg-teal-600/20 animate-float-y"
       style={{ animationDelay: "-2s" }}
     />,
     <span
       key="c"
-      className="absolute left-[14%] bottom-[18%] size-4 rounded-full bg-stone-900/10 animate-float-y"
+      className="absolute left-[14%] bottom-[18%] size-4 rounded-full bg-stone-900/10 dark:bg-teal-500/25 animate-float-y"
       style={{ animationDelay: "-4s" }}
     />,
     <span
       key="d"
-      className="absolute right-[16%] bottom-[22%] size-7 rotate-45 rounded-md border-2 border-stone-900/70 bg-teal-100/80 animate-float-y-sm"
+      className="absolute right-[16%] bottom-[22%] size-7 rotate-45 rounded-md border-2 border-stone-900/70 bg-teal-100/80 dark:border-teal-600/50 dark:bg-teal-500/20 animate-float-y-sm"
       style={{ animationDelay: "-3s" }}
     />,
   ];

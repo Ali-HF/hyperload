@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Activity, Bot, Dumbbell, Ruler, Utensils } from "lucide-react";
 import { Decor, Dumbbell3D, Logo3D } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const FEATURES = [
   {
@@ -34,6 +35,7 @@ export default function LandingPage() {
           <span className="text-[15px] font-bold tracking-tight text-stone-900">Hyperload</span>
         </div>
         <div className="flex items-center gap-3">
+          <ThemeToggle compact />
           <Link
             href="/login"
             className="rounded-lg px-4 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100"
@@ -60,10 +62,7 @@ export default function LandingPage() {
             </p>
             <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight text-stone-900 sm:text-6xl lg:mx-0">
               A personal AI trainer that{" "}
-              <span className="relative inline-block rounded-md bg-teal-200 px-2 shadow-[4px_4px_0_rgba(18,16,6,0.9)]">
-                adapts
-              </span>{" "}
-              to your actual progress
+              <span className="highlight-3d">adapts</span> to your actual progress
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-stone-600 sm:text-lg lg:mx-0">
               Hyperload ingests your workouts, nutrition, recovery and body composition, then generates
