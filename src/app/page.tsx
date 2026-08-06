@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Activity, Bot, Dumbbell, Ruler, Utensils } from "lucide-react";
-import { Decor, Dumbbell3D, Logo3D } from "@/components/logo";
+import { Decor, Logo3D } from "@/components/logo";
+import { Athlete3D } from "@/components/athlete";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const FEATURES = [
@@ -85,11 +86,12 @@ export default function LandingPage() {
           </div>
 
           <div className="relative hidden justify-center sm:flex">
-            <div className="animate-float-y">
-              <Dumbbell3D />
+            <div className="w-64 lg:w-80">
+              <Athlete3D />
             </div>
-            <span className="absolute right-8 top-2 size-6 rotate-12 rounded-md border-2 border-stone-900 bg-teal-300 shadow-[3px_3px_0_rgba(18,16,6,0.5)] animate-float-y-sm" />
-            <span className="absolute bottom-6 left-4 size-4 rounded-full border-2 border-stone-900 bg-stone-900/85 shadow-[2px_2px_0_rgba(18,16,6,0.4)] animate-float-y" />
+            <span className="absolute right-10 top-2 size-6 rotate-12 rounded-md border-2 border-stone-900 bg-teal-300 shadow-[3px_3px_0_rgba(18,16,6,0.5)] animate-float-y-sm" />
+            <span className="absolute bottom-10 left-6 size-4 rounded-full border-2 border-stone-900 bg-stone-900/85 shadow-[2px_2px_0_rgba(18,16,6,0.4)] animate-float-y" />
+            <span className="absolute bottom-2 right-4 size-5 rotate-45 rounded-md border-2 border-stone-900/70 bg-teal-100/80 shadow-[2px_2px_0_rgba(18,16,6,0.4)] animate-float-y-sm" />
           </div>
         </section>
 

@@ -21,57 +21,6 @@ export function Logo3D({ size = "md", className }: { size?: "sm" | "md" | "lg"; 
   );
 }
 
-/**
- * CSS-built 3D dumbbell — a bar with stacked "coin" plates, hard black
- * outlines and offset shadows, floating gently. Purely decorative.
- */
-export function Dumbbell3D({ className }: { className?: string }) {
-  return (
-    <div className={cn("relative h-36 w-72 select-none", className)} aria-hidden>
-      {/* Ground shadow */}
-      <div className="absolute bottom-1 left-1/2 h-3 w-44 -translate-x-1/2 rounded-full bg-stone-900/20 blur-sm" />
-
-      {/* Bar — stays light metallic in both themes so it reads on dark */}
-      <div className="absolute left-1/2 top-1/2 h-4 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-stone-900 bg-gradient-to-b from-stone-100 via-stone-300 to-stone-400" />
-
-      {/* Left plates (back to front for depth) */}
-      <Plate className="absolute left-6 top-1/2 -translate-y-1/2 translate-x-1 translate-y-1" tone="deep" />
-      <Plate className="absolute left-6 top-1/2 -translate-y-1/2" tone="main" />
-      <Plate className="absolute left-16 top-1/2 -translate-y-1/2 translate-x-1 translate-y-1" tone="deep" />
-      <Plate className="absolute left-16 top-1/2 -translate-y-1/2" tone="main" />
-
-      {/* Right plates */}
-      <Plate className="absolute right-6 top-1/2 -translate-y-1/2 translate-x-1 translate-y-1" tone="deep" />
-      <Plate className="absolute right-6 top-1/2 -translate-y-1/2" tone="main" />
-      <Plate className="absolute right-16 top-1/2 -translate-y-1/2 translate-x-1 translate-y-1" tone="deep" />
-      <Plate className="absolute right-16 top-1/2 -translate-y-1/2" tone="main" />
-    </div>
-  );
-}
-
-function Plate({
-  className,
-  tone = "main",
-}: {
-  className?: string;
-  tone?: "main" | "deep";
-}) {
-  return (
-    <div
-      className={cn(
-        "size-16 rounded-full border-2 border-stone-900",
-        tone === "main"
-          ? "bg-[radial-gradient(circle_at_32%_30%,#fbf3d0,#e8ce63_55%,#c89b26)] shadow-[3px_4px_0_rgba(18,16,6,0.9)]"
-          : "bg-[radial-gradient(circle_at_32%_30%,#d0a62e,#a37d1c_60%,#7a5c12)] shadow-[2px_3px_0_rgba(18,16,6,0.7)]",
-        className,
-      )}
-    >
-      {/* Center bore */}
-      <div className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-stone-900 bg-stone-700" />
-    </div>
-  );
-}
-
 /** Sparse floating decor — soft butter shapes + one black-outlined tile. */
 export function Decor({
   className,
