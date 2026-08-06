@@ -36,18 +36,41 @@ jobs:
           mkdir -p android/app/src/main/assets
           npx cap sync android
 
-      - name: Build debug APK
+      - name: Prepare release signing
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          mkdir -p android/app
+          echo "$KS_B64" | base64 -d > android/app/hyperload-release.keystore
+          cat > android/keystore.properties <<EOF
+          storeFile=hyperload-release.keystore
+          storePassword=$KS_PASS
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASS
+          EOF
+          ls -la android/app/hyperload-release.keystore
+
+      - name: Build release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - name: Locate APK
         id: apk
         run: |
-          APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "Built: $APK"
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "${{ steps.apk.outputs.path }}"
+          echo "Signature OK"
 
       - name: Upload APK to release
         if: startsWith(github.ref, 'refs/tags/')
