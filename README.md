@@ -166,3 +166,16 @@ src/
 - Uploads restricted to image/video MIME types; `image/svg+xml` is explicitly blocked to prevent
   stored-XSS; 25 MB size cap.
 - The Gemini key lives only in the environment and is sent via the `x-goog-api-key` header.
+
+---
+
+## Android Build (Capacitor)
+
+This repository includes an Android Capacitor wrapper (`capacitor.config.ts`, `android/`):
+
+```bash
+# Build Next.js output and sync native Android project
+npm run build
+npx cap sync android
+npx cap open android
+```
